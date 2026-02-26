@@ -1,0 +1,12 @@
+=== TASK 9 QA SCENARIOS ===
+[T9-S1] X-integration agent.ts has no Claude SDK imports
+Claude SDK refs: 0
+✅ PASS: No Claude SDK references
+
+[T9-S2] All 5 X tools present
+x_post: 2, x_like: 2, x_reply: 2, x_retweet: 2, x_quote: 2
+✅ PASS: All 5 X tools present
+
+[T9-S3] Uses MCP SDK or standard tool format
+MCP/tool references: 8
+✅ PASS: Uses MCP or standard tool format

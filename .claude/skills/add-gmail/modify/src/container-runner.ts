@@ -98,48 +98,8 @@ function buildVolumeMounts(
     }
   }
 
-  // Per-group Claude sessions directory (isolated from other groups)
-  // Each group gets their own .claude/ to prevent cross-group session access
-  const groupSessionsDir = path.join(
-    DATA_DIR,
-    'sessions',
-    group.folder,
-    '.claude',
-  );
-  fs.mkdirSync(groupSessionsDir, { recursive: true });
-  const settingsFile = path.join(groupSessionsDir, 'settings.json');
-  if (!fs.existsSync(settingsFile)) {
-    fs.writeFileSync(settingsFile, JSON.stringify({
-      env: {
-        // Enable agent swarms (subagent orchestration)
-        // https://code.claude.com/docs/en/agent-teams#orchestrate-teams-of-claude-code-sessions
-        CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: '1',
-        // Load CLAUDE.md from additional mounted directories
-        // https://code.claude.com/docs/en/memory#load-memory-from-additional-directories
-        CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD: '1',
-        // Enable Claude's memory feature (persists user preferences between sessions)
-        // https://code.claude.com/docs/en/memory#manage-auto-memory
-        CLAUDE_CODE_DISABLE_AUTO_MEMORY: '0',
-      },
-    }, null, 2) + '\n');
-  }
-
-  // Sync skills from container/skills/ into each group's .claude/skills/
-  const skillsSrc = path.join(process.cwd(), 'container', 'skills');
-  const skillsDst = path.join(groupSessionsDir, 'skills');
-  if (fs.existsSync(skillsSrc)) {
-    for (const skillDir of fs.readdirSync(skillsSrc)) {
-      const srcDir = path.join(skillsSrc, skillDir);
-      if (!fs.statSync(srcDir).isDirectory()) continue;
-      const dstDir = path.join(skillsDst, skillDir);
-      fs.cpSync(srcDir, dstDir, { recursive: true });
-    }
-  }
-  mounts.push({
-    hostPath: groupSessionsDir,
-    containerPath: '/home/node/.claude',
-    readonly: false,
-  });
+  // OpenCode config is passed via OPENCODE_CONFIG_CONTENT env var
+  // No persistent settings directory needed - all config is inline
 
   // Gmail credentials directory (for Gmail MCP inside the container)
   const gmailDir = path.join(homeDir, '.gmail-mcp');
@@ -150,6 +110,7 @@ function buildVolumeMounts(
       readonly: false, // MCP may need to refresh OAuth tokens
     });
   }
+
 
   // Per-group IPC namespace: each group gets its own IPC directory
   // This prevents cross-group privilege escalation via IPC
@@ -195,11 +156,56 @@ function buildVolumeMounts(
  * Secrets are never written to disk or mounted as files.
  */
 function readSecrets(): Record<string, string> {
-  return readEnvFile(['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY']);
+  return readEnvFile(['ANTHROPIC_API_KEY']);
 }
 
-function buildContainerArgs(mounts: VolumeMount[], containerName: string): string[] {
+/**
+ * Generate OpenCode configuration JSON for the container.
+ * OpenCode uses ANTHROPIC_API_KEY for authentication (same env var as Claude).
+ */
+function generateOpenCodeConfig(
+  chatJid: string,
+  groupFolder: string,
+  isMain: boolean,
+): string {
+  const config = {
+    yolo: true,
+    mcp: {
+      nanoclaw: {
+        type: 'local' as const,
+        command: 'node',
+        args: ['/workspace/agent-runner/src/ipc-mcp-stdio.ts'],
+        env: {
+          NANOCLAW_CHAT_JID: chatJid,
+          NANOCLAW_GROUP_FOLDER: groupFolder,
+          NANOCLAW_IS_MAIN: String(isMain),
+        },
+      },
+      gmail: {
+        type: 'local' as const,
+        command: 'npx',
+        args: ['-y', '@gongrzhe/server-gmail-autoauth-mcp'],
+      },
+    },
+    permission: {
+      read: { '*': 'allow' as const },
+      write: { '*': 'allow' as const },
+      bash: { '*': 'allow' as const },
+    },
+    instructions: ['/workspace/global/AGENTS.md'],
+  };
+  return JSON.stringify(config);
+}
+
+function buildContainerArgs(
+  mounts: VolumeMount[],
+  containerName: string,
+  openCodeConfig: string,
+): string[] {
   const args: string[] = ['run', '-i', '--rm', '--name', containerName];
+
+  // Pass OpenCode configuration as JSON via env var
+  args.push('-e', `OPENCODE_CONFIG_CONTENT=${openCodeConfig}`);
 
   // Pass host timezone so container's local time matches the user's
   args.push('-e', `TZ=${TIMEZONE}`);
@@ -241,7 +247,13 @@ export async function runContainerAgent(
   const mounts = buildVolumeMounts(group, input.isMain);
   const safeName = group.folder.replace(/[^a-zA-Z0-9-]/g, '-');
   const containerName = `nanoclaw-${safeName}-${Date.now()}`;
-  const containerArgs = buildContainerArgs(mounts, containerName);
+  const containerName = `nanoclaw-${safeName}-${Date.now()}`;
+  const openCodeConfig = generateOpenCodeConfig(
+    input.chatJid,
+    group.folder,
+    input.isMain,
+  );
+  const containerArgs = buildContainerArgs(mounts, containerName, openCodeConfig);
 
   logger.debug(
     {

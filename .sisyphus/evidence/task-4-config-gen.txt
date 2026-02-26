@@ -1,0 +1,43 @@
+# Task 4: OpenCode Config Generation Evidence
+## Config Generation Verification
+
+### Verification Results
+
+#### 1. OPENCODE_CONFIG_CONTENT env var present
+```
+Line 103: // OpenCode config is passed via OPENCODE_CONFIG_CONTENT env var
+Line 205: args.push('-e', `OPENCODE_CONFIG_CONTENT=${openCodeConfig}`);
+```
+✓ PASS - OPENCODE_CONFIG_CONTENT is set in container args
+
+#### 2. No CLAUDE_CODE_* env vars
+```
+No matches found for 'CLAUDE_CODE_' in src/container-runner.ts
+```
+✓ PASS - All CLAUDE_CODE_* environment variables removed
+
+#### 3. No settings.json references
+```
+No matches found for 'settings\.json' in src/container-runner.ts
+```
+✓ PASS - No .claude/settings.json file generation
+
+#### 4. No /home/node/.claude mount
+```
+No matches found for '/home/node/\.claude' in src/container-runner.ts
+```
+✓ PASS - No /home/node/.claude directory mount
+
+#### 5. TypeScript Compilation
+```
+npx tsc --noEmit
+```
+✓ PASS - No errors, build successful
+
+### Summary
+All verification checks passed. The container runner now:
+- Generates OpenCode config via OPENCODE_CONFIG_CONTENT env var
+- Uses ANTHROPIC_API_KEY for authentication (same as Claude, no OAuth token needed)
+- No longer creates .claude/settings.json
+- No longer mounts /home/node/.claude
+- Config includes yolo mode, MCP nanoclaw server, permissions, and instructions

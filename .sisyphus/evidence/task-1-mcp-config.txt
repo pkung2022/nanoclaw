@@ -1,0 +1,9 @@
+{
+  "mcp": {
+    "test_stdio": {
+      "type": "local",
+      "command": ["node", "-e", "console.log(JSON.stringify({tools: []}))"],
+      "enabled": true
+    }
+  }
+}

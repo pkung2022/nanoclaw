@@ -1,0 +1,45 @@
+# Task 3: Claude Code Removal Evidence
+
+## Date: 2026-02-26
+
+## Verification: Claude Code Removed from Dockerfile
+
+### Before (Line 33):
+```dockerfile
+RUN npm install -g agent-browser @anthropic-ai/claude-code
+```
+
+### After (Lines 33-38):
+```dockerfile
+# Install agent-browser globally
+RUN npm install -g agent-browser
+
+# Install OpenCode binary and make it available system-wide
+RUN curl -fsSL https://opencode.ai/install | bash && \
+    ln -s /root/.opencode/bin/opencode /usr/local/bin/opencode
+```
+
+## Verification Results
+
+```bash
+# Check for any remaining claude-code references
+grep -n "claude-code" container/Dockerfile || echo "No matches found"
+```
+
+**Result:** No matches found ✓
+
+```bash
+# Check for any CLAUDE_CODE_ environment variables
+grep -n "CLAUDE_CODE" container/Dockerfile || echo "No CLAUDE_CODE env vars found"
+```
+
+**Result:** No CLAUDE_CODE env vars found ✓
+
+## Summary
+
+- ✓ `@anthropic-ai/claude-code` npm package removed
+- ✓ No CLAUDE_CODE_* environment variables present
+- ✓ OpenCode binary installed as replacement
+- ✓ `agent-browser` npm package retained
+
+The Dockerfile is clean of all Claude Code references.

@@ -1,0 +1,17 @@
+=== TASK 14 QA SCENARIOS (AC Verification) ===
+[T14-AC1] Basic agent execution
+⚠️ SKIP: AC1 - ANTHROPIC_API_KEY not set
+
+[T14-AC6] Container build verification
+✅ PASS: AC6 - Container builds successfully
+Image size: 2.27GB
+
+[T14-Summary] All AC checks
+AC1: Basic agent - see above
+AC2: IPC MCP tools - requires manual E2E test
+AC3: Session resume - requires manual E2E test
+AC4: PreCompact archiving - requires manual E2E test
+AC5: Bash secrets - requires manual E2E test
+AC6: Container build - see above
+AC7: Host integration - requires full system
+AC8: Abort handling - requires full system

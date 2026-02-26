@@ -1,0 +1,33 @@
+=== Task 6: /abort Command Stub Verification ===
+
+1. Checking /abort command handling in src/index.ts:
+52:let abortControllers: Record<string, AbortController | null> = {};
+330: * Handle /abort command for a group.
+331: * Checks if there's an active container and sets abort flag.
+339:      await channel.sendMessage(chatJid, 'No active task to abort');
+344:  // Create or get existing abort controller for this group
+345:  if (!abortControllers[chatJid]) {
+346:    abortControllers[chatJid] = new AbortController();
+348:  const controller = abortControllers[chatJid];
+350:  // Signal abort - actual container kill logic will be wired in Task 11
+351:  controller?.abort();
+356:    await channel.sendMessage(chatJid, 'Task aborted');
+381:        // Check for /abort commands first
+383:          if (msg.content.trim() === '/abort') {
+
+2. Checking AbortController usage:
+52:let abortControllers: Record<string, AbortController | null> = {};
+346:    abortControllers[chatJid] = new AbortController();
+
+3. Checking GroupQueue hasActiveContainer method:
+361:  hasActiveContainer(groupJid: string): boolean {
+
+4. Build verification:
+PASS: npm run build succeeded
+
+5. handleAbortCommand function present:
+333:async function handleAbortCommand(chatJid: string): Promise<void> {
+384:            await handleAbortCommand(msg.chat_jid);
+
+6. No active task response present:
+339:      await channel.sendMessage(chatJid, 'No active task to abort');

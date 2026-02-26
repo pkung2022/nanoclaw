@@ -94,12 +94,21 @@ export async function run(_args: string[]): Promise<void> {
     }
   }
 
+  // Check opencode binary availability
+  let opencodeAvailable = false;
+  try {
+    execSync('command -v opencode', { stdio: 'ignore' });
+    opencodeAvailable = true;
+  } catch {
+    // opencode not available
+  }
+
   // 3. Check credentials
   let credentials = 'missing';
   const envFile = path.join(projectRoot, '.env');
   if (fs.existsSync(envFile)) {
     const envContent = fs.readFileSync(envFile, 'utf-8');
-    if (/^(CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY)=/m.test(envContent)) {
+    if (/^ANTHROPIC_API_KEY=/m.test(envContent)) {
       credentials = 'configured';
     }
   }
@@ -151,6 +160,7 @@ export async function run(_args: string[]): Promise<void> {
   emitStatus('VERIFY', {
     SERVICE: service,
     CONTAINER_RUNTIME: containerRuntime,
+    OPENCODE_AVAILABLE: opencodeAvailable,
     CREDENTIALS: credentials,
     WHATSAPP_AUTH: whatsappAuth,
     REGISTERED_GROUPS: registeredGroups,

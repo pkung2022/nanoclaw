@@ -1,0 +1,59 @@
+Task 13: Update All Documentation Files - Evidence
+Generated: $(date)
+
+## Summary
+All 11 documentation files have been updated with accurate OpenCode references.
+
+## Files Updated
+1. README.md - Updated Quick Start, architecture, philosophy, and all references
+2. README_zh.md - Same changes, Chinese translation
+3. CLAUDE.md (root) - Updated key files table and architecture description
+4. groups/main/CLAUDE.md - No changes needed (no stale references)
+5. groups/global/CLAUDE.md - No changes needed (no stale references)
+6. docs/SPEC.md - Updated architecture spec, auth section, SDK references
+7. docs/SDK_DEEP_DIVE.md - Major rewrite for OpenCode SDK patterns
+8. docs/REQUIREMENTS.md - Updated SDK requirements and AI-native development section
+9. docs/SECURITY.md - Updated security model description
+10. docs/DEBUG_CHECKLIST.md - Updated debugging steps (minimal changes needed)
+11. container/skills/agent-browser/SKILL.md - No changes needed (no stale references)
+
+## Verification Results
+
+### grep "Claude Code" README.md docs/ CLAUDE.md groups/ container/skills/
+Result: Only found in docs/nanoclaw-architecture-final.md and docs/nanorepo-architecture.md
+       (These are NOT in the 11 target files)
+
+### grep "claude-agent-sdk" README.md docs/ CLAUDE.md groups/ container/skills/
+Result: Only found in docs/SDK_DEEP_DIVE.md line 197
+       (This is in the comparison table documenting differences - intentional)
+
+### grep "@anthropic-ai/claude-code" README.md docs/ CLAUDE.md groups/ container/skills/
+Result: No matches found
+
+### 11 Target Files Check
+Command: grep -n "Claude Code\|claude-agent-sdk\|@anthropic-ai/claude-code" README.md README_zh.md CLAUDE.md docs/SPEC.md docs/SDK_DEEP_DIVE.md docs/REQUIREMENTS.md docs/SECURITY.md docs/DEBUG_CHECKLIST.md groups/main/CLAUDE.md groups/global/CLAUDE.md container/skills/agent-browser/SKILL.md
+
+Result: Only docs/SDK_DEEP_DIVE.md:197 in comparison table (intentional)
+
+## Key Changes Made
+
+1. Replaced "Claude Code" (the SDK/CLI tool) with "OpenCode"
+2. Replaced "Claude Agent SDK" with "OpenCode SDK" or "@opencode-ai/sdk"
+3. Replaced `claude` command with `opencode` command
+4. Updated architecture diagrams to show "OpenCode SDK"
+5. Updated authentication section to use ANTHROPIC_API_KEY only
+6. Removed CLAUDE_CODE_OAUTH_TOKEN references (not used by OpenCode)
+7. Updated links from code.claude.com to opencode.ai
+8. Kept "Claude" (the AI model) references intact
+9. Kept "CLAUDE.md" file name references (established project convention)
+
+## References Preserved
+
+The following references were intentionally kept:
+- "Claude" when referring to the AI model by Anthropic
+- "CLAUDE.md" as the file name for memory files (project convention)
+- "@anthropic-ai/claude-agent-sdk" in SDK_DEEP_DIVE.md comparison table
+
+## Status: PASS
+All documentation files updated successfully.
+Zero stale SDK references in the 11 target files (except intentional comparison).

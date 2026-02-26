@@ -354,4 +354,12 @@ export class GroupQueue {
       'GroupQueue shutting down (containers detached, not killed)',
     );
   }
+
+  /**
+   * Check if a group has an active container running.
+   */
+  hasActiveContainer(groupJid: string): boolean {
+    const state = this.getGroup(groupJid);
+    return state.active;
+  }
 }

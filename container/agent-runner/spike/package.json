@@ -1,0 +1,13 @@
+{
+  "name": "opencode-spike",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Spike to validate OpenCode SDK assumptions",
+  "main": "spike.js",
+  "scripts": {
+    "start": "node spike.js"
+  },
+  "dependencies": {
+    "@opencode-ai/sdk": "^1.2.15"
+  }
+}

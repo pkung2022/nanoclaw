@@ -4,15 +4,13 @@
  * These tools run inside the container and communicate with the host via IPC.
  * The host-side implementation is in host.ts.
  *
- * Note: This file is compiled in the container, not on the host.
- * The @ts-ignore is needed because the SDK is only available in the container.
+ * Uses standard MCP SDK format compatible with OpenCode.
  */
 
-// @ts-ignore - SDK available in container environment only
-import { tool } from '@anthropic-ai/claude-agent-sdk';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
-import fs from 'fs';
-import path from 'path';
+import * as fs from 'fs';
+import * as path from 'path';
 
 // IPC directories (inside container)
 const IPC_DIR = '/workspace/ipc';
@@ -29,7 +27,10 @@ function writeIpcFile(dir: string, data: object): string {
   return filename;
 }
 
-async function waitForResult(requestId: string, maxWait = 60000): Promise<{ success: boolean; message: string }> {
+async function waitForResult(
+  requestId: string,
+  maxWait = 60000,
+): Promise<{ success: boolean; message: string }> {
   const resultFile = path.join(RESULTS_DIR, `${requestId}.json`);
   const pollInterval = 1000;
   let elapsed = 0;
@@ -44,7 +45,7 @@ async function waitForResult(requestId: string, maxWait = 60000): Promise<{ succ
         return { success: false, message: `Failed to read result: ${err}` };
       }
     }
-    await new Promise(resolve => setTimeout(resolve, pollInterval));
+    await new Promise((resolve) => setTimeout(resolve, pollInterval));
     elapsed += pollInterval;
   }
 
@@ -57,187 +58,255 @@ export interface SkillToolsContext {
 }
 
 /**
- * Create X integration MCP tools
+ * Create X integration MCP tools and register them on the server
  */
-export function createXTools(ctx: SkillToolsContext) {
+export function registerXTools(
+  server: McpServer,
+  ctx: SkillToolsContext,
+): void {
   const { groupFolder, isMain } = ctx;
 
-  return [
-    tool(
-      'x_post',
-      `Post a tweet to X (Twitter). Main group only.
+  server.tool(
+    'x_post',
+    `Post a tweet to X (Twitter). Main group only.
 
 The host machine will execute the browser automation to post the tweet.
 Make sure the content is appropriate and within X's character limit (280 chars for text).`,
-      {
-        content: z.string().max(280).describe('The tweet content to post (max 280 characters)')
-      },
-      async (args: { content: string }) => {
-        if (!isMain) {
-          return {
-            content: [{ type: 'text', text: 'Only the main group can post tweets.' }],
-            isError: true
-          };
-        }
-
-        if (args.content.length > 280) {
-          return {
-            content: [{ type: 'text', text: `Tweet exceeds 280 character limit (current: ${args.content.length})` }],
-            isError: true
-          };
-        }
-
-        const requestId = `xpost-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        writeIpcFile(TASKS_DIR, {
-          type: 'x_post',
-          requestId,
-          content: args.content,
-          groupFolder,
-          timestamp: new Date().toISOString()
-        });
-
-        const result = await waitForResult(requestId);
+    {
+      content: z
+        .string()
+        .max(280)
+        .describe('The tweet content to post (max 280 characters)'),
+    },
+    async (args: { content: string }) => {
+      if (!isMain) {
         return {
-          content: [{ type: 'text', text: result.message }],
-          isError: !result.success
+          content: [
+            {
+              type: 'text' as const,
+              text: 'Only the main group can post tweets.',
+            },
+          ],
+          isError: true,
         };
       }
-    ),
 
-    tool(
-      'x_like',
-      `Like a tweet on X (Twitter). Main group only.
+      if (args.content.length > 280) {
+        return {
+          content: [
+            {
+              type: 'text' as const,
+              text: `Tweet exceeds 280 character limit (current: ${args.content.length})`,
+            },
+          ],
+          isError: true,
+        };
+      }
+
+      const requestId = `xpost-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      writeIpcFile(TASKS_DIR, {
+        type: 'x_post',
+        requestId,
+        content: args.content,
+        groupFolder,
+        timestamp: new Date().toISOString(),
+      });
+
+      const result = await waitForResult(requestId);
+      return {
+        content: [{ type: 'text' as const, text: result.message }],
+        isError: !result.success,
+      };
+    },
+  );
+
+  server.tool(
+    'x_like',
+    `Like a tweet on X (Twitter). Main group only.
 
 Provide the tweet URL or tweet ID to like.`,
-      {
-        tweet_url: z.string().describe('The tweet URL (e.g., https://x.com/user/status/123) or tweet ID')
-      },
-      async (args: { tweet_url: string }) => {
-        if (!isMain) {
-          return {
-            content: [{ type: 'text', text: 'Only the main group can interact with X.' }],
-            isError: true
-          };
-        }
-
-        const requestId = `xlike-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        writeIpcFile(TASKS_DIR, {
-          type: 'x_like',
-          requestId,
-          tweetUrl: args.tweet_url,
-          groupFolder,
-          timestamp: new Date().toISOString()
-        });
-
-        const result = await waitForResult(requestId);
+    {
+      tweet_url: z
+        .string()
+        .describe(
+          'The tweet URL (e.g., https://x.com/user/status/123) or tweet ID',
+        ),
+    },
+    async (args: { tweet_url: string }) => {
+      if (!isMain) {
         return {
-          content: [{ type: 'text', text: result.message }],
-          isError: !result.success
+          content: [
+            {
+              type: 'text' as const,
+              text: 'Only the main group can interact with X.',
+            },
+          ],
+          isError: true,
         };
       }
-    ),
 
-    tool(
-      'x_reply',
-      `Reply to a tweet on X (Twitter). Main group only.
+      const requestId = `xlike-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      writeIpcFile(TASKS_DIR, {
+        type: 'x_like',
+        requestId,
+        tweetUrl: args.tweet_url,
+        groupFolder,
+        timestamp: new Date().toISOString(),
+      });
+
+      const result = await waitForResult(requestId);
+      return {
+        content: [{ type: 'text' as const, text: result.message }],
+        isError: !result.success,
+      };
+    },
+  );
+
+  server.tool(
+    'x_reply',
+    `Reply to a tweet on X (Twitter). Main group only.
 
 Provide the tweet URL and your reply content.`,
-      {
-        tweet_url: z.string().describe('The tweet URL (e.g., https://x.com/user/status/123) or tweet ID'),
-        content: z.string().max(280).describe('The reply content (max 280 characters)')
-      },
-      async (args: { tweet_url: string; content: string }) => {
-        if (!isMain) {
-          return {
-            content: [{ type: 'text', text: 'Only the main group can interact with X.' }],
-            isError: true
-          };
-        }
-
-        const requestId = `xreply-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        writeIpcFile(TASKS_DIR, {
-          type: 'x_reply',
-          requestId,
-          tweetUrl: args.tweet_url,
-          content: args.content,
-          groupFolder,
-          timestamp: new Date().toISOString()
-        });
-
-        const result = await waitForResult(requestId);
+    {
+      tweet_url: z
+        .string()
+        .describe(
+          'The tweet URL (e.g., https://x.com/user/status/123) or tweet ID',
+        ),
+      content: z
+        .string()
+        .max(280)
+        .describe('The reply content (max 280 characters)'),
+    },
+    async (args: { tweet_url: string; content: string }) => {
+      if (!isMain) {
         return {
-          content: [{ type: 'text', text: result.message }],
-          isError: !result.success
+          content: [
+            {
+              type: 'text' as const,
+              text: 'Only the main group can interact with X.',
+            },
+          ],
+          isError: true,
         };
       }
-    ),
 
-    tool(
-      'x_retweet',
-      `Retweet a tweet on X (Twitter). Main group only.
+      const requestId = `xreply-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      writeIpcFile(TASKS_DIR, {
+        type: 'x_reply',
+        requestId,
+        tweetUrl: args.tweet_url,
+        content: args.content,
+        groupFolder,
+        timestamp: new Date().toISOString(),
+      });
+
+      const result = await waitForResult(requestId);
+      return {
+        content: [{ type: 'text' as const, text: result.message }],
+        isError: !result.success,
+      };
+    },
+  );
+
+  server.tool(
+    'x_retweet',
+    `Retweet a tweet on X (Twitter). Main group only.
 
 Provide the tweet URL to retweet.`,
-      {
-        tweet_url: z.string().describe('The tweet URL (e.g., https://x.com/user/status/123) or tweet ID')
-      },
-      async (args: { tweet_url: string }) => {
-        if (!isMain) {
-          return {
-            content: [{ type: 'text', text: 'Only the main group can interact with X.' }],
-            isError: true
-          };
-        }
-
-        const requestId = `xretweet-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        writeIpcFile(TASKS_DIR, {
-          type: 'x_retweet',
-          requestId,
-          tweetUrl: args.tweet_url,
-          groupFolder,
-          timestamp: new Date().toISOString()
-        });
-
-        const result = await waitForResult(requestId);
+    {
+      tweet_url: z
+        .string()
+        .describe(
+          'The tweet URL (e.g., https://x.com/user/status/123) or tweet ID',
+        ),
+    },
+    async (args: { tweet_url: string }) => {
+      if (!isMain) {
         return {
-          content: [{ type: 'text', text: result.message }],
-          isError: !result.success
+          content: [
+            {
+              type: 'text' as const,
+              text: 'Only the main group can interact with X.',
+            },
+          ],
+          isError: true,
         };
       }
-    ),
 
-    tool(
-      'x_quote',
-      `Quote tweet on X (Twitter). Main group only.
+      const requestId = `xretweet-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      writeIpcFile(TASKS_DIR, {
+        type: 'x_retweet',
+        requestId,
+        tweetUrl: args.tweet_url,
+        groupFolder,
+        timestamp: new Date().toISOString(),
+      });
+
+      const result = await waitForResult(requestId);
+      return {
+        content: [{ type: 'text' as const, text: result.message }],
+        isError: !result.success,
+      };
+    },
+  );
+
+  server.tool(
+    'x_quote',
+    `Quote tweet on X (Twitter). Main group only.
 
 Retweet with your own comment added.`,
-      {
-        tweet_url: z.string().describe('The tweet URL (e.g., https://x.com/user/status/123) or tweet ID'),
-        comment: z.string().max(280).describe('Your comment for the quote tweet (max 280 characters)')
-      },
-      async (args: { tweet_url: string; comment: string }) => {
-        if (!isMain) {
-          return {
-            content: [{ type: 'text', text: 'Only the main group can interact with X.' }],
-            isError: true
-          };
-        }
-
-        const requestId = `xquote-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-        writeIpcFile(TASKS_DIR, {
-          type: 'x_quote',
-          requestId,
-          tweetUrl: args.tweet_url,
-          comment: args.comment,
-          groupFolder,
-          timestamp: new Date().toISOString()
-        });
-
-        const result = await waitForResult(requestId);
+    {
+      tweet_url: z
+        .string()
+        .describe(
+          'The tweet URL (e.g., https://x.com/user/status/123) or tweet ID',
+        ),
+      comment: z
+        .string()
+        .max(280)
+        .describe('Your comment for the quote tweet (max 280 characters)'),
+    },
+    async (args: { tweet_url: string; comment: string }) => {
+      if (!isMain) {
         return {
-          content: [{ type: 'text', text: result.message }],
-          isError: !result.success
+          content: [
+            {
+              type: 'text' as const,
+              text: 'Only the main group can interact with X.',
+            },
+          ],
+          isError: true,
         };
       }
-    )
-  ];
+
+      const requestId = `xquote-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+      writeIpcFile(TASKS_DIR, {
+        type: 'x_quote',
+        requestId,
+        tweetUrl: args.tweet_url,
+        comment: args.comment,
+        groupFolder,
+        timestamp: new Date().toISOString(),
+      });
+
+      const result = await waitForResult(requestId);
+      return {
+        content: [{ type: 'text' as const, text: result.message }],
+        isError: !result.success,
+      };
+    },
+  );
+}
+
+/**
+ * Create X integration MCP tools (legacy export for backward compatibility)
+ * Returns the tool definitions for manual registration.
+ */
+export function createXTools(ctx: SkillToolsContext): void {
+  // This function is deprecated - use registerXTools with an McpServer instance
+  // Kept for backward compatibility during migration
+  throw new Error(
+    'createXTools is deprecated. Use registerXTools(server, ctx) instead.',
+  );
 }

@@ -1,0 +1,46 @@
+================================================================================
+AC3 - Session Resumption Test
+================================================================================
+
+Date: Thu Feb 26 2026
+Objective: Verify agent can resume existing session and reference previous context
+
+Test Setup:
+- Created session in AC1: ses_365830f7cffe5Ig6fqkrsqw4zE
+- Attempted to resume with same sessionId
+- Prompt: "Remember this word: banana" (then reference in follow-up)
+
+Result: ⚠️ NOT VERIFIED
+
+Observations:
+- Initial session creation: SUCCESS
+- Session ID format: ses_365830f7cffe5Ig6fqkrsqw4zE (valid OpenCode session ID)
+- Session resumption code path exists in agent-runner
+
+Code Implementation:
+```typescript
+if (sessionId) {
+  // Resume existing session
+  currentSessionId = sessionId;
+  log(`Resuming session: ${sessionId}`);
+} else {
+  // Create new session
+  const result = await client.session.create({...});
+}
+```
+
+Blocker:
+- Agent execution timed out during test
+- Could not verify context retention
+- Requires stable agent execution first
+
+What Should Work:
+- Session ID is passed via ContainerInput
+- Agent-runner checks for existing sessionId
+- OpenCode SDK supports session resumption via session ID
+
+Next Steps:
+- Re-test after AC1 agent execution is stable
+- Verify context retention with two consecutive prompts
+
+================================================================================

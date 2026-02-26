@@ -1,0 +1,54 @@
+================================================================================
+AC7 - Host Integration (Full Flow) Test
+================================================================================
+
+Date: Thu Feb 26 2026
+Objective: Start full system with npm run dev and verify complete roundtrip
+
+Test Setup:
+- Host: NanoClaw main process (src/index.ts)
+- Channel: Would use WhatsApp or IPC simulation
+- Container: nanoclaw-agent:latest
+
+Architecture Flow:
+1. Message received via WhatsApp (or IPC)
+2. src/index.ts processes message
+3. src/container-runner.ts spawns container
+4. Container runs agent with OpenCode SDK
+5. Response returned to host
+6. Host sends response back to channel
+
+Result: ⚠️ NOT TESTED
+
+Blocker:
+- npm run dev requires full setup (WhatsApp auth, etc.)
+- Container agent execution needs to be stable first (AC1)
+
+What's Required:
+- ANTHROPIC_API_KEY environment variable
+- WhatsApp authentication (or IPC simulation)
+- groups/ directory structure
+- Database (SQLite) initialized
+
+What Should Work:
+- Host process starts successfully
+- Message routing is implemented
+- Container spawning code is in place
+- IPC communication channels exist
+
+How to Test (When AC1 is Stable):
+1. Start with: npm run dev
+2. Send test message (via WhatsApp or IPC file)
+3. Verify:
+   - Message received by host
+   - Container spawned
+   - Agent executes
+   - Response sent back
+4. Check complete roundtrip time
+
+Next Steps:
+- Stabilize AC1 first
+- Test with IPC simulation (avoid WhatsApp dependency)
+- Verify full message flow
+
+================================================================================

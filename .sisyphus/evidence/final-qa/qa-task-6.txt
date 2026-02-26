@@ -1,0 +1,11 @@
+=== TASK 6 QA SCENARIOS ===
+[T6-S1] /abort command is recognized in src/index.ts
+/abort references: 22
+✅ PASS: /abort command recognized
+
+[T6-S2] AbortController mechanism stubbed
+AbortController references: 10
+✅ PASS: AbortController mechanism present
+
+[T6-S3] npm run build succeeds
+✅ PASS: npm run build succeeds

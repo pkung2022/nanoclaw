@@ -1,0 +1,51 @@
+# Task 3: Container Build Evidence
+
+## Date: 2026-02-26
+
+## Dockerfile Changes
+
+### 1. Removed Claude Code Installation
+- Line 33: Removed `@anthropic-ai/claude-code` from npm install
+- Kept `agent-browser` npm package as required
+
+### 2. Added OpenCode Binary Installation
+- Added: `RUN curl -fsSL https://opencode.ai/install | bash`
+- Added: Symlink to `/usr/local/bin/opencode` for PATH access
+- Install method validated in Task 1
+
+### 3. Added Environment Variable
+- Added: `ENV OPENCODE_DISABLE_AUTOUPDATE=true`
+
+## Build Status
+
+The container build fails at the TypeScript compilation step due to agent-runner source code still referencing `@anthropic-ai/claude-agent-sdk`. This is **expected** because:
+
+- Task 3 scope: Update Dockerfile only
+- Source code migration is covered in Task 5 (Update agent-runner)
+
+The Dockerfile itself is correct and will work once the source code is migrated.
+
+## Verification Commands
+
+```bash
+# Verify no claude-code references in Dockerfile
+grep -c "claude-code" container/Dockerfile
+# Result: 0
+
+# Verify OpenCode installation present
+grep "opencode.ai/install" container/Dockerfile
+# Result: curl -fsSL https://opencode.ai/install | bash
+
+# Verify OPENCODE_DISABLE_AUTOUPDATE present
+grep "OPENCODE_DISABLE_AUTOUPDATE" container/Dockerfile
+# Result: ENV OPENCODE_DISABLE_AUTOUPDATE=true
+```
+
+## Image Size
+
+Cannot verify image size until build succeeds (requires Task 5 completion).
+Expected: < 2GB based on similar Node.js + Chromium images.
+
+## Next Steps
+
+Task 5 will update agent-runner source code to use OpenCode SDK instead of Claude Agent SDK, enabling successful container builds.

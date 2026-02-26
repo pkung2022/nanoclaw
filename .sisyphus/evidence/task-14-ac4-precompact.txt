@@ -1,0 +1,47 @@
+================================================================================
+AC4 - PreCompact Archiving Test
+================================================================================
+
+Date: Thu Feb 26 2026
+Objective: Verify archive file created in groups/{name}/transcripts/ when context compacts
+
+Test Setup:
+- PreCompact plugin implemented in agent-runner/src/plugins/
+- Plugin configuration via OPENCODE_PLUGIN_DIR
+
+Plugin Implementation:
+```typescript
+// PreCompactPlugin handles context compaction archiving
+export const PreCompactPlugin = async ({ project, client, $, directory, worktree }) => {
+  return {
+    "experimental.session.compacting": async (session) => {
+      // Archive conversation before compaction
+      const archivePath = path.join(transcriptsDir, `${timestamp}-precompact.json`);
+      fs.writeFileSync(archivePath, JSON.stringify(messages, null, 2));
+    }
+  };
+};
+```
+
+Result: ⚠️ NOT TESTED
+
+Blocker:
+- Requires long conversation to trigger compaction
+- Agent execution not stable enough to run extended test
+
+What Should Work:
+- Plugin framework is in place
+- PreCompact hook is registered
+- Transcripts directory exists
+
+How to Test (When AC1 is Stable):
+1. Run multiple prompts to build up conversation history
+2. Continue until context window triggers compaction
+3. Check groups/{name}/transcripts/ for archive file
+4. Verify archive contains pre-compaction messages
+
+Next Steps:
+- Test after agent execution is stable
+- May need to artificially trigger compaction for testing
+
+================================================================================

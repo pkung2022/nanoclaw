@@ -60,7 +60,18 @@ for i, line in enumerate(lines):
 
 ## Container Timeout Investigation
 
-```bash
+# Check for recent timeouts
+grep -E 'Container timeout|timed out' logs/nanoclaw.log | tail -10
+
+# Check container log files for the timed-out container
+ls -lt groups/*/logs/container-*.log | head -10
+
+# Read the most recent container log (replace path)
+cat groups/<group>/logs/container-<timestamp>.log
+
+# Check if retries were scheduled and what happened
+grep -E 'Scheduling retry|retry|Max retries' logs/nanoclaw.log | tail -10
+```
 # Check for recent timeouts
 grep -E 'Container timeout|timed out' logs/nanoclaw.log | tail -10
 

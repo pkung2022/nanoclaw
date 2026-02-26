@@ -1,0 +1,20 @@
+=== TASK 7 QA SCENARIOS (VERIFIED) ===
+[T7-S1] No Claude SDK references in agent-runner
+Claude SDK references: '0'
+✅ PASS: No Claude SDK references
+
+[T7-S2] MessageStream class removed
+MessageStream class references: '0'
+✅ PASS: MessageStream class removed
+
+[T7-S3] OUTPUT markers preserved
+OUTPUT_START_MARKER refs: 3
+OUTPUT_END_MARKER refs: 3
+✅ PASS: OUTPUT markers preserved
+
+[T7-S4] TypeScript compiles
+✅ PASS: TypeScript compiles
+
+[T7-S5] createOpencode import present
+OpenCode SDK imports: 5
+✅ PASS: OpenCode SDK imported

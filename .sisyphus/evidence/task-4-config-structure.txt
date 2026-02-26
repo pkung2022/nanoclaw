@@ -1,0 +1,69 @@
+# Task 4: OpenCode Config Structure Evidence
+
+## Generated Config Structure
+
+The `generateOpenCodeConfig()` function produces the following JSON structure:
+
+```json
+{
+  "yolo": true,
+  "mcp": {
+    "nanoclaw": {
+      "type": "local",
+      "command": "node",
+      "args": ["/workspace/agent-runner/src/ipc-mcp-stdio.ts"],
+      "env": {
+        "NANOCLAW_CHAT_JID": "<chat-jid>",
+        "NANOCLAW_GROUP_FOLDER": "<group-folder>",
+        "NANOCLAW_IS_MAIN": "<true|false>"
+      }
+    }
+  },
+  "permission": {
+    "read": { "*": "allow" },
+    "write": { "*": "allow" },
+    "bash": { "*": "allow" }
+  },
+  "instructions": ["/workspace/global/AGENTS.md"]
+}
+```
+
+## Config Sections
+
+### yolo: true
+Enables "yolo mode" where all operations are allowed without prompting.
+
+### mcp.nanoclaw
+MCP (Model Context Protocol) server configuration for NanoClaw IPC:
+- **type**: "local" - Uses stdio transport
+- **command**: "node" - Runs Node.js
+- **args**: Path to IPC MCP stdio adapter
+- **env**: Context variables passed to the MCP server
+  - NANOCLAW_CHAT_JID: WhatsApp chat JID for this session
+  - NANOCLAW_GROUP_FOLDER: Group folder identifier
+  - NANOCLAW_IS_MAIN: Whether this is the main/admin group
+
+### permission
+Permission configuration for yolo mode:
+- **read**: { "*": "allow" } - Allow reading all files
+- **write**: { "*": "allow" } - Allow writing all files
+- **bash**: { "*": "allow" } - Allow all bash commands
+
+### instructions
+Array of instruction file paths loaded by OpenCode:
+- /workspace/global/AGENTS.md - Global memory/instructions for all groups
+
+## Integration Point
+
+The config is passed to the container via environment variable:
+```typescript
+args.push('-e', `OPENCODE_CONFIG_CONTENT=${openCodeConfig}`);
+```
+
+This replaces the previous approach of mounting a `.claude/settings.json` file.
+
+## Authentication
+
+OpenCode uses the same `ANTHROPIC_API_KEY` environment variable as Claude Code,
+so no additional authentication changes are needed. The API key is passed through
+the existing `readSecrets()` mechanism (now only reads ANTHROPIC_API_KEY).

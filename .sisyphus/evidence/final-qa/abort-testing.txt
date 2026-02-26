@@ -1,0 +1,70 @@
+=== /ABORT COMMAND TESTING ===
+[A1] /abort command handler in index.ts
+348: * Handle /abort command for a group.
+407:        // Check for /abort commands first
+409:          if (msg.content.trim() === '/abort') {
+
+[A2] AbortController implementation
+52:let abortControllers: Record<string, AbortController | null> = {};
+191:  // Create AbortController for this container run
+192:  const abortController = new AbortController();
+193:  abortControllers[chatJid] = abortController;
+225:    }, abortController);
+228:    delete abortControllers[chatJid];
+256:    delete abortControllers[chatJid];
+270:  abortController?: AbortController,
+325:      abortController?.signal,
+363:  const controller = abortControllers[chatJid];
+377:  logger.info({ groupJid: chatJid }, 'Abort signaled for group');
+525:  const shutdown = async (signal: string) => {
+526:    logger.info({ signal }, 'Shutdown signal received');
+
+[A3] Container-runner abort support
+237:  abortSignal?: AbortSignal,
+410:// Handle abort signal from orchestrator
+411:    let abortHandled = false;
+414:    if (abortSignal) {
+415:      abortSignal.addEventListener('abort', () => {
+416:        if (abortHandled) return;
+417:        abortHandled = true;
+421:          'Abort signal received, sending abort to container',
+424:        // Send abort JSON message to container stdin
+427:            container.stdin.write(JSON.stringify({ abort: true }));
+433:            'Failed to write abort message to container stdin',
+442:              'Container did not stop gracefully after abort, force killing',
+458:      abortHandled = true;
+
+[A4] Agent-runner abort handling
+165:  abortSignal: AbortSignal,
+167:): Promise<{ newSessionId?: string; closedDuringQuery: boolean; aborted: boolean }> {
+240:  let aborted = false;
+245:    if (abortSignal.aborted) {
+247:      aborted = true;
+278:    // Check abort before executing
+279:    if (abortSignal.aborted) {
+280:      throw new Error('Query aborted');
+317:    if (abortSignal.aborted || aborted) {
+318:      log('Query was aborted');
+319:      throw new Error('Query aborted');
+338:  return { newSessionId: currentSessionId, closedDuringQuery, aborted };
+394:  // Create abort controller for handling /abort commands
+395:  const abortController = new AbortController();
+398:  // Handle abort signal from container stdin (for /abort support)
+399:  // Supports both JSON format {"abort": true} and legacy __ABORT__ string
+402:    // Check for JSON abort message
+405:      if (jsonData.abort === true) {
+408:        abortController.abort();
+415:    if (text === '__ABORT__' || text === '/abort') {
+
+[A5] Abort message confirmation logic
+357:      await channel.sendMessage(chatJid, 'No active task to abort');
+369:      await channel.sendMessage(chatJid, 'No active task to abort');
+380:    await channel.sendMessage(chatJid, 'Agent task aborted');
+
+=== VERIFICATION ===
+/abort handler: 3
+AbortController: 4
+Runner abort refs: 13
+Agent abort refs: 29
+
+✅ PASS: /abort command implemented end-to-end

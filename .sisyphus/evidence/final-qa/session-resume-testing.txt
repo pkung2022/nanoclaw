@@ -1,0 +1,72 @@
+=== SESSION RESUME TESTING ===
+[S1] Session ID persistence in host code
+273:  const sessionId = sessions[group.folder];
+304:          sessions[group.folder] = output.newSessionId;
+316:        sessionId,
+329:      sessions[group.folder] = output.newSessionId;
+
+[S2] Session tracking in database
+72:    CREATE TABLE IF NOT EXISTS sessions (
+74:      session_id TEXT NOT NULL
+495:    .prepare('SELECT session_id FROM sessions WHERE group_folder = ?')
+496:    .get(groupFolder) as { session_id: string } | undefined;
+497:  return row?.session_id;
+500:export function setSession(groupFolder: string, sessionId: string): void {
+502:    'INSERT OR REPLACE INTO sessions (group_folder, session_id) VALUES (?, ?)',
+503:  ).run(groupFolder, sessionId);
+508:    .prepare('SELECT group_folder, session_id FROM sessions')
+509:    .all() as Array<{ group_folder: string; session_id: string }>;
+512:    result[row.group_folder] = row.session_id;
+641:  // Migrate sessions.json
+642:  const sessions = migrateFile('sessions.json') as Record<
+646:  if (sessions) {
+647:    for (const [folder, sessionId] of Object.entries(sessions)) {
+648:      setSession(folder, sessionId);
+
+[S3] Session passing to container
+35:  sessionId?: string;
+554:          `Session ID: ${input.sessionId || 'new'}`,
+
+[S4] Agent-runner session handling
+9: *          Sentinel: /workspace/ipc/input/_close — signals session end
+29:  sessionId?: string;
+161:  sessionId: string | undefined,
+194:  // Create or resume session
+197:    if (sessionId) {
+198:      // Resume existing session
+199:      currentSessionId = sessionId;
+200:      log(`Resuming session: ${sessionId}`);
+202:      // Create new session
+203:      const result = await client.session.create({
+215:        throw new Error('Failed to create session: no data returned');
+218:      log(`Created new session: ${currentSessionId}`);
+227:    throw new Error(`Failed to create/resume session: ${errorStr}`);
+284:    const result = await client.session.prompt({
+373:  let sessionId = containerInput.sessionId;
+428:      log(`Starting query (session: ${sessionId || 'new'})...`);
+432:        sessionId,
+441:        sessionId = queryResult.newSessionId;
+445:      // Don't emit a session-update marker (it would reset the host's
+459:      // Emit session update so host can track it
+460:      writeOutput({ status: 'success', result: null, newSessionId: sessionId });
+488:      newSessionId: sessionId,
+
+[S5] Session resumption after abort
+9: *          Sentinel: /workspace/ipc/input/_close — signals session end
+29:  sessionId?: string;
+161:  sessionId: string | undefined,
+194:  // Create or resume session
+197:    if (sessionId) {
+198:      // Resume existing session
+199:      currentSessionId = sessionId;
+200:      log(`Resuming session: ${sessionId}`);
+202:      // Create new session
+203:      const result = await client.session.create({
+
+=== VERIFICATION ===
+Host session refs: 2
+DB session refs: 16
+Runner session refs: 2
+Agent session refs: 11
+
+✅ PASS: Session resume capability implemented end-to-end

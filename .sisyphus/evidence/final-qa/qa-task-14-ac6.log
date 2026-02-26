@@ -1,0 +1,75 @@
+Building NanoClaw agent container image...
+Image: nanoclaw-agent:latest
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.38kB 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/node:22-slim
+#2 DONE 1.3s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [ 1/13] FROM docker.io/library/node:22-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94
+#4 resolve docker.io/library/node:22-slim@sha256:dd9d21971ec4395903fa6143c2b9267d048ae01ca6d3ea96f16cb30df6187d94 0.0s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 368.03kB 0.5s done
+#5 DONE 0.7s
+
+#6 [11/13] RUN printf '#!/bin/bash\nset -e\ncd /app && npx tsc --outDir /tmp/dist 2>&1 >&2\nln -s /app/node_modules /tmp/dist/node_modules\nchmod -R a-w /tmp/dist\ncat > /tmp/input.json\nnode /tmp/dist/index.js < /tmp/input.json\n' > /app/entrypoint.sh && chmod +x /app/entrypoint.sh
+#6 CACHED
+
+#7 [12/13] RUN chown -R node:node /workspace && chmod 777 /home/node
+#7 CACHED
+
+#8 [ 2/13] RUN apt-get update && apt-get install -y     chromium     fonts-liberation     fonts-noto-color-emoji     libgbm1     libnss3     libatk-bridge2.0-0     libgtk-3-0     libx11-xcb1     libxcomposite1     libxdamage1     libxrandr2     libasound2     libpangocairo-1.0-0     libcups2     libdrm2     libxshmfence1     curl     git     && rm -rf /var/lib/apt/lists/*
+#8 CACHED
+
+#9 [ 4/13] RUN curl -fsSL https://opencode.ai/install | bash &&     mv /root/.opencode/bin/opencode /usr/local/bin/opencode &&     chmod +x /usr/local/bin/opencode &&     rm -rf /root/.opencode
+#9 CACHED
+
+#10 [ 6/13] COPY agent-runner/package*.json ./
+#10 CACHED
+
+#11 [ 9/13] RUN npm run build
+#11 CACHED
+
+#12 [10/13] RUN mkdir -p /workspace/group /workspace/global /workspace/extra /workspace/ipc/messages /workspace/ipc/tasks /workspace/ipc/input
+#12 CACHED
+
+#13 [ 3/13] RUN npm install -g agent-browser
+#13 CACHED
+
+#14 [ 5/13] WORKDIR /app
+#14 CACHED
+
+#15 [ 7/13] RUN npm install
+#15 CACHED
+
+#16 [ 8/13] COPY agent-runner/ ./
+#16 CACHED
+
+#17 [13/13] WORKDIR /workspace/group
+#17 CACHED
+
+#18 exporting to image
+#18 exporting layers 0.0s done
+#18 exporting manifest sha256:5f5ede9506e8eed62b9126d3ee14298f9cd20b9e787b58fa3507f08067c5b6bd done
+#18 exporting config sha256:8eebb73ac8de595ea77e4d49c21f1d5764cc749ee762f6311553532e17f11ae7 done
+#18 exporting attestation manifest sha256:199ff7566b04745a9b3f3729657bad2ab1d10e6e36b80c170e1b9edff3ddb5a9
+#18 exporting attestation manifest sha256:199ff7566b04745a9b3f3729657bad2ab1d10e6e36b80c170e1b9edff3ddb5a9 0.0s done
+#18 exporting manifest list sha256:c3c6fa13153a9b8f3f71a7e12aea05ec7b9ff4a45071331ddad4520061bab893 0.0s done
+#18 naming to docker.io/library/nanoclaw-agent:latest done
+#18 unpacking to docker.io/library/nanoclaw-agent:latest 0.0s done
+#18 DONE 0.2s
+
+Build complete!
+Image: nanoclaw-agent:latest
+
+Test with:
+  echo '{"prompt":"What is 2+2?","groupFolder":"test","chatJid":"test@g.us","isMain":false}' | docker run -i nanoclaw-agent:latest

@@ -1,0 +1,68 @@
+================================================================================
+AC8 - Abort Handling Test
+================================================================================
+
+Date: Thu Feb 26 2026
+Objective: Verify /abort command cancels agent and cleans up properly
+
+Test Setup:
+- Agent running long task
+- Send /abort command
+- Verify cleanup
+
+Implementation:
+```typescript
+// In agent-runner/src/index.ts
+process.stdin.on('data', (chunk: Buffer) => {
+  const text = chunk.toString().trim();
+  // Check for JSON abort message
+  try {
+    const jsonData = JSON.parse(text);
+    if (jsonData.abort === true) {
+      wasAborted = true;
+      abortController.abort();
+      return;
+    }
+  } catch {
+    // Not JSON, check for legacy string format
+  }
+  // Legacy string format support
+  if (text === '__ABORT__' || text === '/abort') {
+    wasAborted = true;
+    abortController.abort();
+  }
+});
+```
+
+Exit Codes:
+- Normal exit: 0
+- Abort exit: 143 (128 + 15, SIGTERM-like)
+
+Result: ⚠️ NOT TESTED
+
+Blocker:
+- Requires stable agent execution to test abort
+- Long-running task needed to test mid-execution abort
+
+What Should Work:
+- Abort signal handling implemented
+- JSON format: {"abort": true}
+- Legacy format: "/abort" or "__ABORT__"
+- Proper exit code (143) on abort
+- Server cleanup in finally block
+
+How to Test (When AC1 is Stable):
+1. Start long-running prompt: "Write a 5000 word essay..."
+2. Wait for agent to start processing
+3. Send abort command: echo '{"abort":true}' to container stdin
+4. Verify:
+   - Abort confirmation message
+   - Container exits with code 143
+   - No orphan docker containers (docker ps)
+   - Next message works normally
+
+Next Steps:
+- Test after agent execution is stable
+- Verify both JSON and legacy abort formats
+
+================================================================================

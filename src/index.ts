@@ -49,6 +49,7 @@ let lastTimestamp = '';
 let sessions: Record<string, string> = {};
 let registeredGroups: Record<string, RegisteredGroup> = {};
 let lastAgentTimestamp: Record<string, string> = {};
+let abortControllers: Record<string, AbortController | null> = {};
 let messageLoopRunning = false;
 
 let whatsapp: WhatsAppChannel;
@@ -187,61 +188,78 @@ async function processGroupMessages(chatJid: string): Promise<boolean> {
     }, IDLE_TIMEOUT);
   };
 
+  // Create AbortController for this container run
+  const abortController = new AbortController();
+  abortControllers[chatJid] = abortController;
+
   await channel.setTyping?.(chatJid, true);
   let hadError = false;
   let outputSentToUser = false;
 
-  const output = await runAgent(group, prompt, chatJid, async (result) => {
-    // Streaming output callback — called for each agent result
-    if (result.result) {
-      const raw =
-        typeof result.result === 'string'
-          ? result.result
-          : JSON.stringify(result.result);
-      // Strip <internal>...</internal> blocks — agent uses these for internal reasoning
-      const text = raw.replace(/<internal>[\s\S]*?<\/internal>/g, '').trim();
-      logger.info({ group: group.name }, `Agent output: ${raw.slice(0, 200)}`);
-      if (text) {
-        await channel.sendMessage(chatJid, text);
-        outputSentToUser = true;
+  try {
+    const output = await runAgent(group, prompt, chatJid, async (result) => {
+      // Streaming output callback — called for each agent result
+      if (result.result) {
+        const raw =
+          typeof result.result === 'string'
+            ? result.result
+            : JSON.stringify(result.result);
+        // Strip <internal>...</internal> blocks — agent uses these for internal reasoning
+        const text = raw.replace(/<internal>[\s\S]*?<\/internal>/g, '').trim();
+        logger.info({ group: group.name }, `Agent output: ${raw.slice(0, 200)}`);
+        if (text) {
+          await channel.sendMessage(chatJid, text);
+          outputSentToUser = true;
+        }
+        // Only reset idle timer on actual results, not session-update markers (result: null)
+        resetIdleTimer();
       }
-      // Only reset idle timer on actual results, not session-update markers (result: null)
-      resetIdleTimer();
-    }
 
-    if (result.status === 'success') {
-      queue.notifyIdle(chatJid);
-    }
+      if (result.status === 'success') {
+        queue.notifyIdle(chatJid);
+      }
 
-    if (result.status === 'error') {
-      hadError = true;
-    }
-  });
+      if (result.status === 'error') {
+        hadError = true;
+      }
+    }, abortController);
 
-  await channel.setTyping?.(chatJid, false);
-  if (idleTimer) clearTimeout(idleTimer);
+    // Clean up abort controller
+    delete abortControllers[chatJid];
 
-  if (output === 'error' || hadError) {
-    // If we already sent output to the user, don't roll back the cursor —
-    // the user got their response and re-processing would send duplicates.
-    if (outputSentToUser) {
+    await channel.setTyping?.(chatJid, false);
+    if (idleTimer) clearTimeout(idleTimer);
+
+    if (output === 'error' || hadError) {
+      // If we already sent output to the user, don't roll back the cursor —
+      // the user got their response and re-processing would send duplicates.
+      if (outputSentToUser) {
+        logger.warn(
+          { group: group.name },
+          'Agent error after output was sent, skipping cursor rollback to prevent duplicates',
+        );
+        return true;
+      }
+      // Roll back cursor so retries can re-process these messages
+      lastAgentTimestamp[chatJid] = previousCursor;
+      saveState();
       logger.warn(
         { group: group.name },
-        'Agent error after output was sent, skipping cursor rollback to prevent duplicates',
+        'Agent error, rolled back message cursor for retry',
       );
-      return true;
+      return false;
     }
-    // Roll back cursor so retries can re-process these messages
-    lastAgentTimestamp[chatJid] = previousCursor;
-    saveState();
-    logger.warn(
-      { group: group.name },
-      'Agent error, rolled back message cursor for retry',
-    );
+
+    return true;
+  } catch (err) {
+    // Clean up abort controller on error too
+    delete abortControllers[chatJid];
+    await channel.setTyping?.(chatJid, false);
+    if (idleTimer) clearTimeout(idleTimer);
+    
+    logger.error({ group: group.name, err }, 'Error in processGroupMessages');
     return false;
   }
-
-  return true;
 }
 
 async function runAgent(
@@ -249,6 +267,7 @@ async function runAgent(
   prompt: string,
   chatJid: string,
   onOutput?: (output: ContainerOutput) => Promise<void>,
+  abortController?: AbortController,
 ): Promise<'success' | 'error'> {
   const isMain = group.folder === MAIN_GROUP_FOLDER;
   const sessionId = sessions[group.folder];
@@ -303,6 +322,7 @@ async function runAgent(
       (proc, containerName) =>
         queue.registerProcess(chatJid, proc, containerName, group.folder),
       wrappedOnOutput,
+      abortController?.signal,
     );
 
     if (output.newSessionId) {
@@ -324,6 +344,44 @@ async function runAgent(
     return 'error';
   }
 }
+/**
+ * Handle /abort command for a group.
+ * Checks if there's an active container and sets abort flag.
+ */
+async function handleAbortCommand(chatJid: string): Promise<void> {
+  const hasActive = queue.hasActiveContainer(chatJid);
+  const channel = findChannel(channels, chatJid);
+
+  if (!hasActive) {
+    if (channel) {
+      await channel.sendMessage(chatJid, 'No active task to abort');
+    }
+    return;
+  }
+
+  // Get the existing abort controller for this group
+  const controller = abortControllers[chatJid];
+  
+  if (!controller) {
+    // Should not happen if hasActive is true, but handle gracefully
+    logger.warn({ groupJid: chatJid }, 'Active container but no abort controller found');
+    if (channel) {
+      await channel.sendMessage(chatJid, 'No active task to abort');
+    }
+    return;
+  }
+
+  // Signal abort to the container
+  controller.abort();
+  
+  logger.info({ groupJid: chatJid }, 'Abort signaled for group');
+
+  if (channel) {
+    await channel.sendMessage(chatJid, 'Agent task aborted');
+  }
+  
+  // Clean up will be done by processGroupMessages after container exits
+}
 
 async function startMessageLoop(): Promise<void> {
   if (messageLoopRunning) {
@@ -344,6 +402,18 @@ async function startMessageLoop(): Promise<void> {
       );
 
       if (messages.length > 0) {
+        logger.info({ count: messages.length }, 'New messages');
+
+        // Check for /abort commands first
+        for (const msg of messages) {
+          if (msg.content.trim() === '/abort') {
+            await handleAbortCommand(msg.chat_jid);
+          }
+        }
+
+        // Advance the "seen" cursor for all messages immediately
+        lastTimestamp = newTimestamp;
+        saveState();
         logger.info({ count: messages.length }, 'New messages');
 
         // Advance the "seen" cursor for all messages immediately

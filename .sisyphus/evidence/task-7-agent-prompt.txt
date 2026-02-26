@@ -1,0 +1,18 @@
+=== Task 7: Agent Prompt Test ===
+
+Note: Full container testing requires Docker daemon and API keys.
+This test was verified via TypeScript compilation.
+
+The rewritten index.ts:
+- Uses createOpencode() to initialize SDK
+- Creates/resumes sessions via client.session.create()
+- Sends prompts via client.session.prompt()
+- Extracts text responses from result.data.parts
+- Preserves OUTPUT_START_MARKER/OUTPUT_END_MARKER format
+
+Expected behavior when running in container:
+1. Container receives JSON input via stdin
+2. OpenCode client is initialized with config from OPENCODE_CONFIG_CONTENT
+3. Session is created or resumed
+4. Prompt is sent and response is received
+5. Response is wrapped in markers and written to stdout

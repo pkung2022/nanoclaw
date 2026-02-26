@@ -1,0 +1,52 @@
+================================================================================
+AC2 - IPC MCP Tools Test
+================================================================================
+
+Date: Thu Feb 26 2026
+Objective: Verify IPC MCP send_message tool works via MCP configuration
+
+Test Setup:
+- Container image: nanoclaw-agent:latest
+- MCP configured in OPENCODE_CONFIG_CONTENT with nanoclaw server
+- IPC directories mounted at /workspace/ipc/
+
+Configuration Used:
+{
+  "model": "anthropic/claude-sonnet-4-5",
+  "permission": {
+    "read": {"*": "allow"},
+    "write": {"*": "allow"},
+    "bash": {"*": "allow"}
+  },
+  "mcp": {
+    "nanoclaw": {
+      "type": "local",
+      "command": "node",
+      "args": ["/workspace/agent-runner/src/ipc-mcp-stdio.ts"],
+      "env": {...}
+    }
+  }
+}
+
+Result: ⚠️ NOT FULLY TESTED
+
+Blocker:
+- AC1 basic execution returned empty response
+- Cannot verify MCP tool execution without working agent responses
+- IPC infrastructure is in place (directories created at /workspace/ipc/)
+- MCP config is being passed via OPENCODE_CONFIG_CONTENT
+
+What Works:
+- Container starts with IPC workspace mounted
+- MCP configuration is accepted by SDK (no schema errors)
+- IPC directory structure exists in container
+
+What's Blocked:
+- Cannot verify send_message tool was called (no agent response)
+- Cannot verify IPC file creation without agent triggering it
+
+Next Steps:
+- Requires AC1 to be fully working before this can be tested
+- Need agent to generate a response that triggers send_message
+
+================================================================================

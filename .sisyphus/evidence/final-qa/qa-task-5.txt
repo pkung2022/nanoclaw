@@ -1,0 +1,28 @@
+=== TASK 5 QA SCENARIOS ===
+[T5-S1] Plugin files exist and compile
+total 24
+drwxrwxr-x 2 ubuntu ubuntu 4096 Feb 26 22:33 .
+drwxrwxr-x 3 ubuntu ubuntu 4096 Feb 26 22:46 ..
+-rw-rw-r-- 1 ubuntu ubuntu 2190 Feb 26 22:32 bash-sanitize.ts
+-rw-rw-r-- 1 ubuntu ubuntu  382 Feb 26 22:33 index.ts
+-rw-rw-r-- 1 ubuntu ubuntu 5804 Feb 26 22:34 pre-compact.ts
+
+Checking pre-compact.ts exists...
+✅ PASS: pre-compact.ts exists
+
+Checking bash-sanitize.ts exists...
+✅ PASS: bash-sanitize.ts exists
+
+[T5-S2] PreCompact plugin has archiving logic
+transcripts references: 0
+0
+compacting references: 1
+⚠️ INFO: Check plugin contents manually
+
+[T5-S3] BashSanitize plugin unsets secret env vars
+unset references: 5
+secret var references: 6
+✅ PASS: BashSanitize has sanitization logic
+
+[T5-S4] Plugins compile with TypeScript
+✅ PASS: TypeScript compiles without errors

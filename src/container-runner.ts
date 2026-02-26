@@ -64,7 +64,7 @@ function buildVolumeMounts(
 
   if (isMain) {
     // Main gets the project root read-only. Writable paths the agent needs
-    // (group folder, IPC, .claude/) are mounted separately below.
+    // Main gets the project root read-only. Writable paths the agent needs
     // Read-only prevents the agent from modifying host application code
     // (src/, dist/, package.json, etc.) which would bypass the sandbox
     // entirely on next restart.
@@ -100,55 +100,8 @@ function buildVolumeMounts(
     }
   }
 
-  // Per-group Claude sessions directory (isolated from other groups)
-  // Each group gets their own .claude/ to prevent cross-group session access
-  const groupSessionsDir = path.join(
-    DATA_DIR,
-    'sessions',
-    group.folder,
-    '.claude',
-  );
-  fs.mkdirSync(groupSessionsDir, { recursive: true });
-  const settingsFile = path.join(groupSessionsDir, 'settings.json');
-  if (!fs.existsSync(settingsFile)) {
-    fs.writeFileSync(
-      settingsFile,
-      JSON.stringify(
-        {
-          env: {
-            // Enable agent swarms (subagent orchestration)
-            // https://code.claude.com/docs/en/agent-teams#orchestrate-teams-of-claude-code-sessions
-            CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: '1',
-            // Load CLAUDE.md from additional mounted directories
-            // https://code.claude.com/docs/en/memory#load-memory-from-additional-directories
-            CLAUDE_CODE_ADDITIONAL_DIRECTORIES_CLAUDE_MD: '1',
-            // Enable Claude's memory feature (persists user preferences between sessions)
-            // https://code.claude.com/docs/en/memory#manage-auto-memory
-            CLAUDE_CODE_DISABLE_AUTO_MEMORY: '0',
-          },
-        },
-        null,
-        2,
-      ) + '\n',
-    );
-  }
-
-  // Sync skills from container/skills/ into each group's .claude/skills/
-  const skillsSrc = path.join(process.cwd(), 'container', 'skills');
-  const skillsDst = path.join(groupSessionsDir, 'skills');
-  if (fs.existsSync(skillsSrc)) {
-    for (const skillDir of fs.readdirSync(skillsSrc)) {
-      const srcDir = path.join(skillsSrc, skillDir);
-      if (!fs.statSync(srcDir).isDirectory()) continue;
-      const dstDir = path.join(skillsDst, skillDir);
-      fs.cpSync(srcDir, dstDir, { recursive: true });
-    }
-  }
-  mounts.push({
-    hostPath: groupSessionsDir,
-    containerPath: '/home/node/.claude',
-    readonly: false,
-  });
+  // OpenCode config is passed via OPENCODE_CONFIG_CONTENT env var
+  // No persistent settings directory needed - all config is inline
 
   // Per-group IPC namespace: each group gets its own IPC directory
   // This prevents cross-group privilege escalation via IPC
@@ -204,17 +157,54 @@ function buildVolumeMounts(
  * Secrets are never written to disk or mounted as files.
  */
 function readSecrets(): Record<string, string> {
-  return readEnvFile(['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY']);
+  return readEnvFile(['ANTHROPIC_API_KEY']);
 }
+
+/**
+ * Generate OpenCode configuration JSON for the container.
+ * OpenCode uses ANTHROPIC_API_KEY for authentication (same env var as Claude).
+ */
+function generateOpenCodeConfig(
+  chatJid: string,
+  groupFolder: string,
+  isMain: boolean,
+): string {
+  const config = {
+    yolo: true,
+    mcp: {
+      nanoclaw: {
+        type: 'local' as const,
+        command: 'node',
+        args: ['/workspace/agent-runner/src/ipc-mcp-stdio.ts'],
+        env: {
+          NANOCLAW_CHAT_JID: chatJid,
+          NANOCLAW_GROUP_FOLDER: groupFolder,
+          NANOCLAW_IS_MAIN: String(isMain),
+        },
+      },
+    },
+    permission: {
+      read: { '*': 'allow' as const },
+      write: { '*': 'allow' as const },
+      bash: { '*': 'allow' as const },
+    },
+    instructions: ['/workspace/global/AGENTS.md'],
+  };
+  return JSON.stringify(config);
+}
+
 
 function buildContainerArgs(
   mounts: VolumeMount[],
   containerName: string,
+  openCodeConfig: string,
 ): string[] {
   const args: string[] = ['run', '-i', '--rm', '--name', containerName];
 
-  // Pass host timezone so container's local time matches the user's
-  args.push('-e', `TZ=${TIMEZONE}`);
+  // Pass OpenCode configuration as JSON via env var
+  args.push('-e', `OPENCODE_CONFIG_CONTENT=${openCodeConfig}`);
+
+
 
   // Run as host user so bind-mounted files are accessible.
   // Skip when running as root (uid 0), as the container's node user (uid 1000),
@@ -240,10 +230,11 @@ function buildContainerArgs(
 }
 
 export async function runContainerAgent(
-  group: RegisteredGroup,
-  input: ContainerInput,
-  onProcess: (proc: ChildProcess, containerName: string) => void,
+group: RegisteredGroup,
+input: ContainerInput,
+onProcess: (proc: ChildProcess, containerName: string) => void,
   onOutput?: (output: ContainerOutput) => Promise<void>,
+  abortSignal?: AbortSignal,
 ): Promise<ContainerOutput> {
   const startTime = Date.now();
 
@@ -253,7 +244,13 @@ export async function runContainerAgent(
   const mounts = buildVolumeMounts(group, input.isMain);
   const safeName = group.folder.replace(/[^a-zA-Z0-9-]/g, '-');
   const containerName = `nanoclaw-${safeName}-${Date.now()}`;
-  const containerArgs = buildContainerArgs(mounts, containerName);
+  const openCodeConfig = generateOpenCodeConfig(
+    input.chatJid,
+    group.folder,
+    input.isMain,
+  );
+  const containerArgs = buildContainerArgs(mounts, containerName, openCodeConfig);
+
 
   logger.debug(
     {
@@ -405,13 +402,60 @@ export async function runContainerAgent(
 
     let timeout = setTimeout(killOnTimeout, timeoutMs);
 
-    // Reset the timeout whenever there's activity (streaming output)
-    const resetTimeout = () => {
-      clearTimeout(timeout);
+// Reset the timeout whenever there's activity (streaming output)
+const resetTimeout = () => {
+clearTimeout(timeout);
       timeout = setTimeout(killOnTimeout, timeoutMs);
     };
+// Handle abort signal from orchestrator
+    let abortHandled = false;
+    const ABORT_KILL_TIMEOUT = 10000; // 10 seconds to graceful shutdown
+    
+    if (abortSignal) {
+      abortSignal.addEventListener('abort', () => {
+        if (abortHandled) return;
+        abortHandled = true;
+        
+        logger.info(
+          { group: group.name, containerName },
+          'Abort signal received, sending abort to container',
+        );
+        
+        // Send abort JSON message to container stdin
+        try {
+          if (container.stdin && !container.stdin.destroyed) {
+            container.stdin.write(JSON.stringify({ abort: true }));
+            container.stdin.end();
+          }
+        } catch (err) {
+          logger.warn(
+            { group: group.name, containerName, err },
+            'Failed to write abort message to container stdin',
+          );
+        }
+        
+        // Set a timeout to force kill if container doesn't stop gracefully
+        setTimeout(() => {
+          if (!container.killed) {
+            logger.warn(
+              { group: group.name, containerName },
+              'Container did not stop gracefully after abort, force killing',
+            );
+            try {
+              container.kill('SIGKILL');
+            } catch (killErr) {
+              logger.warn(
+                { group: group.name, containerName, err: killErr },
+                'Failed to force kill container',
+              );
+            }
+          }
+        }, ABORT_KILL_TIMEOUT);
+      });
+    }
 
     container.on('close', (code) => {
+      abortHandled = true;
       clearTimeout(timeout);
       const duration = Date.now() - startTime;
 

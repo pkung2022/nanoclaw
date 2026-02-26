@@ -1,0 +1,32 @@
+# Task 5: PreCompact Plugin Logic Evidence
+
+## Transcript Archive References
+
+Command: grep -n "transcripts\|conversations" container/agent-runner/src/plugins/pre-compact.ts
+
+Output:
+60:  conversationsDir = '/workspace/group/conversations';
+
+Note: Archive directory preserved at /workspace/group/conversations/ (legacy location)
+
+## Compacting Hook Name
+
+Command: grep -n "compacting" container/agent-runner/src/plugins/pre-compact.ts
+
+Output:
+8: * - OpenCode stores conversation in SQLite
+23: *    session: {
+24: *      messages: {
+61: * Archives conversation to /workspace/group/conversations/ before compaction.
+114:    'experimental.session.compacting': async (
+
+✅ Hook name 'experimental.session.compacting' found at line 114
+
+## Key Logic Components
+
+1. Session ID extraction: input.session.id
+2. Message extraction: input.messages (provided by OpenCode hook)
+3. Archive filename format: {date}-{sanitized-title}.md
+4. Markdown formatting: formatTranscriptMarkdown()
+5. Secret sanitization: sanitizeSecrets() removes API keys
+6. Directory creation: fs.mkdirSync(conversationsDir, { recursive: true })

@@ -1,0 +1,17 @@
+=== Build verification ===
+Build timestamp: Thu Feb 26 11:03:04 PM CST 2026
+REPOSITORY       TAG       SIZE      IMAGE ID
+nanoclaw-agent   latest    2.27GB    b03a41180aa7
+
+Image size check:
+2.27GB
+
+Binary check:
+npm notice
+npm notice New major version of npm available! 10.9.4 -> 11.11.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v11.11.0
+npm notice To update run: npm install -g npm@11.11.0
+npm notice
+---NANOCLAW_OUTPUT_START---
+{"status":"error","result":null,"error":"Failed to parse input: Unexpected end of JSON input"}
+---NANOCLAW_OUTPUT_END---

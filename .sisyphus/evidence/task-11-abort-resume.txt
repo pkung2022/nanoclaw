@@ -1,0 +1,73 @@
+# Task 11 Evidence: Session Resumes After Abort
+
+## Scenario
+After aborting an active agent task, the session should remain resumable. The next message should work normally and the agent should remember context from before the abort.
+
+## Implementation
+
+### Session Persistence
+
+The session ID is stored in SQLite and maintained across aborts:
+
+```typescript
+// In src/index.ts
+let sessions: Record<string, string> = {};
+
+// On container completion (in processGroupMessages callback):
+if (result.newSessionId) {
+  sessions[group.folder] = result.newSessionId;
+  setSession(group.folder, output.newSessionId); // Persist to DB
+}
+```
+
+### Abort Cleanup
+
+When abort happens:
+1. Container is terminated
+2. Session ID remains in `sessions[groupFolder]`
+3. Database retains the session ID
+4. Next run will resume the same session
+
+In `container/agent-runner/src/index.ts`:
+```typescript
+// Session ID is tracked throughout the abort process
+let sessionId = containerInput.sessionId;
+// ...
+if (queryResult.newSessionId) {
+  sessionId = queryResult.newSessionId; // Updated even on abort
+}
+// ...
+writeOutput({ status: 'success', result: null, newSessionId: sessionId });
+```
+
+### Context Preservation
+
+The OpenCode SDK session preserves conversation history server-side. When we resume with the same session ID:
+- All previous messages are available
+- Agent context is maintained
+- No messages are lost
+
+### State Machine
+
+```
+[Active] --/abort--> [Aborting] --> [Idle]
+   |                                      |
+   |                                      | next message
+   v                                      v
+[Processing] <---------------------- [Resume Session]
+```
+
+## Verification Steps
+
+1. Start agent with prompt "Remember my favorite color is blue"
+2. While agent is processing, send `/abort`
+3. Send new message "What's my favorite color?"
+4. Agent should respond "blue"
+
+## Implementation Safety
+
+The abort implementation ensures session resumability by:
+1. **No session deletion**: Abort never clears the session ID
+2. **Graceful server close**: `server.close()` terminates cleanly
+3. **Exit code 143**: Indicates abort, not corruption
+4. **Controller cleanup**: Only removes abort controller, not session state

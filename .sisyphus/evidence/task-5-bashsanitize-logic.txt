@@ -1,0 +1,34 @@
+# Task 5: BashSanitize Plugin Logic Evidence
+
+## Secret Environment Variables
+
+Command: grep -n "SECRET_ENV_VARS\|ANTHROPIC_API_KEY\|CLAUDE_CODE_OAUTH_TOKEN" container/agent-runner/src/plugins/bash-sanitize.ts
+
+Output:
+10:const SECRET_ENV_VARS = ['ANTHROPIC_API_KEY', 'CLAUDE_CODE_OAUTH_TOKEN'];
+24:export { SECRET_ENV_VARS };
+
+✅ Both secret variables found at line 10
+✅ SECRET_ENV_VARS exported at line 24
+
+## Hook Name Reference
+
+Command: grep -n "tool.execute" container/agent-runner/src/plugins/bash-sanitize.ts
+
+Output:
+43:    'tool.execute.before': async (
+47:      // Only intercept Bash tool calls
+
+✅ Hook name 'tool.execute.before' found at line 43
+
+## Sanitization Logic
+
+Key implementation:
+1. Check tool type: if (input.tool !== 'bash') return;
+2. Get command: const command = output.args.command || input.args.command;
+3. Build unset prefix: `unset ${SECRET_ENV_VARS.join(' ')} 2>/dev/null; `
+4. Prepend to command: output.args.command = unsetPrefix + command;
+
+This matches legacy behavior from index.ts:
+- Line 199: const unsetPrefix = `unset ${SECRET_ENV_VARS.join(' ')} 2>/dev/null; `;
+- Line 205: command: unsetPrefix + command,

@@ -1,0 +1,16 @@
+=== TASK 4 QA SCENARIOS ===
+[T4-S1] OPENCODE_CONFIG_CONTENT env var generation present
+OPENCODE_CONFIG_CONTENT references: 2
+✅ PASS: OPENCODE_CONFIG_CONTENT env var present
+
+[T4-S2] No CLAUDE_CODE_ env vars (except comments)
+CLAUDE_CODE_ references (excl comments): 0
+✅ PASS: No CLAUDE_CODE_ env vars in code
+
+[T4-S3] No .claude/settings.json writes
+settings.json references: 0
+0
+⚠️ INFO: Found settings.json references (may be comments)
+
+[T4-S4] Source compiles successfully
+✅ PASS: npm run build succeeds

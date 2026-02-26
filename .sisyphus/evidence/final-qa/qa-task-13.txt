@@ -1,0 +1,16 @@
+=== TASK 13 QA SCENARIOS ===
+[T13-S1] No 'Claude Code' references in docs
+'Claude Code' refs in docs: 24
+⚠️ INFO: Some 'Claude Code' refs may remain
+
+[T13-S2] No claude-agent-sdk references in docs
+claude-agent-sdk refs: 1
+❌ FAIL: Found claude-agent-sdk references
+
+[T13-S3] No @anthropic-ai/claude-code references
+@anthropic-ai/claude-code refs: 0
+✅ PASS: No @anthropic-ai/claude-code references
+
+[T13-S4] OpenCode references present in docs
+OpenCode refs in main docs: 56
+✅ PASS: OpenCode references present

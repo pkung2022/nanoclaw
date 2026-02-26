@@ -1,0 +1,201 @@
+=== TASK 10 QA SCENARIOS ===
+[T10-S1] Setup tests pass
+bun test v1.3.9 (cf6cdbbb)
+
+register.test.ts:
+130 |           return opts.arrow + a;
+131 |         })
+132 |         .join('\n')
+133 |   );
+134 |   err.tries = tries;
+135 |   throw err;
+              ^
+error: Could not locate the bindings file. Tried:
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/default/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/compiled/24.3.0/linux/x64/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/release/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/debug/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/default/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/binding/node-v137-linux-x64/better_sqlite3.node
+      at bindings (/home/ubuntu/project/NanoClaw/node_modules/bindings/bindings.js:135:9)
+      at new Database (/home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/database.js:48:29)
+      at createTestDb (/home/ubuntu/project/NanoClaw/setup/register.test.ts:13:14)
+      at <anonymous> (/home/ubuntu/project/NanoClaw/setup/register.test.ts:30:10)
+(fail) parameterized SQL registration > registers a group with parameterized query [19.00ms]
+130 |           return opts.arrow + a;
+131 |         })
+132 |         .join('\n')
+133 |   );
+134 |   err.tries = tries;
+135 |   throw err;
+              ^
+error: Could not locate the bindings file. Tried:
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/default/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/compiled/24.3.0/linux/x64/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/release/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/debug/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/default/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/binding/node-v137-linux-x64/better_sqlite3.node
+      at bindings (/home/ubuntu/project/NanoClaw/node_modules/bindings/bindings.js:135:9)
+      at new Database (/home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/database.js:48:29)
+      at createTestDb (/home/ubuntu/project/NanoClaw/setup/register.test.ts:13:14)
+      at <anonymous> (/home/ubuntu/project/NanoClaw/setup/register.test.ts:30:10)
+(fail) parameterized SQL registration > handles apostrophes in group names safely [1.00ms]
+130 |           return opts.arrow + a;
+131 |         })
+132 |         .join('\n')
+133 |   );
+134 |   err.tries = tries;
+135 |   throw err;
+              ^
+error: Could not locate the bindings file. Tried:
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/default/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/compiled/24.3.0/linux/x64/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/release/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/debug/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/default/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/binding/node-v137-linux-x64/better_sqlite3.node
+      at bindings (/home/ubuntu/project/NanoClaw/node_modules/bindings/bindings.js:135:9)
+      at new Database (/home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/database.js:48:29)
+      at createTestDb (/home/ubuntu/project/NanoClaw/setup/register.test.ts:13:14)
+      at <anonymous> (/home/ubuntu/project/NanoClaw/setup/register.test.ts:30:10)
+(fail) parameterized SQL registration > prevents SQL injection in JID field
+130 |           return opts.arrow + a;
+131 |         })
+132 |         .join('\n')
+133 |   );
+134 |   err.tries = tries;
+135 |   throw err;
+              ^
+error: Could not locate the bindings file. Tried:
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/default/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/compiled/24.3.0/linux/x64/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/release/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/debug/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/default/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/binding/node-v137-linux-x64/better_sqlite3.node
+      at bindings (/home/ubuntu/project/NanoClaw/node_modules/bindings/bindings.js:135:9)
+      at new Database (/home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/database.js:48:29)
+      at createTestDb (/home/ubuntu/project/NanoClaw/setup/register.test.ts:13:14)
+      at <anonymous> (/home/ubuntu/project/NanoClaw/setup/register.test.ts:30:10)
+(fail) parameterized SQL registration > handles requiresTrigger=false [1.00ms]
+130 |           return opts.arrow + a;
+131 |         })
+132 |         .join('\n')
+133 |   );
+134 |   err.tries = tries;
+135 |   throw err;
+              ^
+error: Could not locate the bindings file. Tried:
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/default/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/compiled/24.3.0/linux/x64/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/release/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/debug/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/default/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/binding/node-v137-linux-x64/better_sqlite3.node
+      at bindings (/home/ubuntu/project/NanoClaw/node_modules/bindings/bindings.js:135:9)
+      at new Database (/home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/database.js:48:29)
+      at createTestDb (/home/ubuntu/project/NanoClaw/setup/register.test.ts:13:14)
+      at <anonymous> (/home/ubuntu/project/NanoClaw/setup/register.test.ts:30:10)
+(fail) parameterized SQL registration > upserts on conflict
+
+environment.test.ts:
+130 |           return opts.arrow + a;
+131 |         })
+132 |         .join('\n')
+133 |   );
+134 |   err.tries = tries;
+135 |   throw err;
+              ^
+error: Could not locate the bindings file. Tried:
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/default/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/compiled/24.3.0/linux/x64/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/release/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/debug/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/default/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/binding/node-v137-linux-x64/better_sqlite3.node
+      at bindings (/home/ubuntu/project/NanoClaw/node_modules/bindings/bindings.js:135:9)
+      at new Database (/home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/database.js:48:29)
+      at <anonymous> (/home/ubuntu/project/NanoClaw/setup/environment.test.ts:24:10)
+(fail) registered groups DB query > returns 0 for empty table [1.00ms]
+130 |           return opts.arrow + a;
+131 |         })
+132 |         .join('\n')
+133 |   );
+134 |   err.tries = tries;
+135 |   throw err;
+              ^
+error: Could not locate the bindings file. Tried:
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Debug/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/out/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/Release/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/build/default/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/compiled/24.3.0/linux/x64/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/release/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/debug/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/addon-build/default/install-root/better_sqlite3.node
+ → /home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/binding/node-v137-linux-x64/better_sqlite3.node
+      at bindings (/home/ubuntu/project/NanoClaw/node_modules/bindings/bindings.js:135:9)
+      at new Database (/home/ubuntu/project/NanoClaw/node_modules/better-sqlite3/lib/database.js:48:29)
+      at <anonymous> (/home/ubuntu/project/NanoClaw/setup/environment.test.ts:24:10)
+(fail) registered groups DB query > returns correct count after inserts
+
+ 31 pass
+ 7 fail
+ 41 expect() calls
+Ran 38 tests across 4 files. [341.00ms]
+⚠️ INFO: Some tests may have failed (see log)
+
+[T10-S2] No CLAUDE_CODE_OAUTH_TOKEN references
+CLAUDE_CODE_OAUTH_TOKEN refs (excl tests): 0
+✅ PASS: No CLAUDE_CODE_OAUTH_TOKEN in setup
+
+[T10-S3] ANTHROPIC_API_KEY validation present
+ANTHROPIC_API_KEY refs: 1
+✅ PASS: ANTHROPIC_API_KEY validation present

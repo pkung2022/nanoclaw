@@ -1,0 +1,49 @@
+# Task 11 Evidence: /abort with No Active Task
+
+## Scenario
+User sends `/abort` message when no agent is currently running.
+
+## Expected Behavior
+System responds with "No active task to abort" message.
+
+## Implementation
+
+In `src/index.ts`, the `handleAbortCommand()` function:
+
+```typescript
+async function handleAbortCommand(chatJid: string): Promise<void> {
+  const hasActive = queue.hasActiveContainer(chatJid);
+  const channel = findChannel(channels, chatJid);
+
+  if (!hasActive) {
+    if (channel) {
+      await channel.sendMessage(chatJid, 'No active task to abort');
+    }
+    return;
+  }
+  // ... abort logic
+}
+```
+
+## Verification
+
+The `hasActiveContainer()` method in `GroupQueue` checks:
+
+```typescript
+hasActiveContainer(groupJid: string): boolean {
+  const state = this.getGroup(groupJid);
+  return state.active;
+}
+```
+
+This ensures:
+1. No abort signal is sent when no container is running
+2. User receives clear feedback that nothing was aborted
+3. No state corruption occurs
+
+## Testing Notes
+
+Manual testing would involve:
+1. Start NanoClaw
+2. Send `/abort` message to a registered group
+3. Verify response: "No active task to abort"

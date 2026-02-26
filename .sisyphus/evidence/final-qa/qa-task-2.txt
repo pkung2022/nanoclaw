@@ -1,0 +1,16 @@
+=== TASK 2 QA SCENARIOS ===
+[T2-S1] SDK dependency resolves correctly - No Claude SDK references
+Claude SDK references in container/agent-runner/src/: 0
+✅ PASS: No Claude SDK references
+
+[T2-S2] OpenCode SDK present in package.json
+    "@opencode-ai/sdk": "1.2.15",
+✅ PASS: OpenCode SDK dependency found
+
+[T2-S3] Verify node_modules exists
+total 16
+drwxrwxr-x 1 root root 4096 Feb 26 14:29 .
+drwxrwxr-x 1 root root 4096 Feb 26 14:29 ..
+drwxrwxr-x 1 root root 4096 Feb 26 14:29 dist
+-rw-rw-r-- 1 root root 1746 Feb 26 14:29 package.json
+✅ PASS: OpenCode SDK installed in node_modules

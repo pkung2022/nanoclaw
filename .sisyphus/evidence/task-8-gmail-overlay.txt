@@ -1,0 +1,26 @@
+=== Final QA Results for Gmail Overlay Migration ===
+
+1. Checking for Claude SDK references (@anthropic-ai/*):
+   ✓ No @anthropic-ai references found
+
+2. Checking for claude-agent-sdk references:
+   ✓ No claude-agent-sdk references found
+
+3. Checking for CLAUDE_CODE_* env vars:
+   ✓ No CLAUDE_CODE_* env vars found
+
+4. Checking for OPENCODE_CONFIG_CONTENT:
+   ✓ OPENCODE_CONFIG_CONTENT found
+
+5. Checking for OpenCode SDK import in agent-runner:
+   ✓ OpenCode SDK (@opencode-ai/sdk) import found
+
+6. Checking for Gmail-specific additions:
+   ✓ Gmail MCP server config found in container-runner
+   ✓ Gmail credentials mount found in container-runner
+
+7. Checking no .claude/settings.json writes:
+   ✓ No settings.json writes found
+
+8. Checking no /home/node/.claude mount:
+   ✓ No /home/node/.claude mount found

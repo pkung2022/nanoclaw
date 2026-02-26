@@ -1,0 +1,34 @@
+=== Task 7: Error Handling Verification ===
+
+Error handling implemented for:
+
+1. Invalid input JSON:
+   - try/catch around JSON.parse(stdinData)
+   - writeOutput with status: 'error'
+   - process.exit(1)
+
+2. OpenCode client creation failure:
+   - try/catch around createOpencode()
+   - Descriptive error message
+
+3. Session creation failure:
+   - try/catch around client.session.create()
+   - Checks result.error and result.data
+   - Throws with error details
+
+4. Prompt execution failure:
+   - try/catch around client.session.prompt()
+   - Checks result.error
+   - Throws with error details
+
+5. Abort signal handling:
+   - AbortController for cancellation
+   - Checks abortSignal?.aborted before prompt
+   - Checks abortSignal?.aborted in catch block
+
+6. General agent errors:
+   - try/catch around main loop
+   - writeOutput with status: 'error' and error message
+   - process.exit(1)
+
+All error paths preserve the OUTPUT_START_MARKER/OUTPUT_END_MARKER protocol.

@@ -1,0 +1,46 @@
+Task 10: Update Setup/Verify Scripts + Tests
+============================================
+
+Changes Made:
+-------------
+
+1. setup/verify.ts
+   - Line 102: Changed regex from /^(CLAUDE_CODE_OAUTH_TOKEN|ANTHROPIC_API_KEY)=/m 
+     to /^ANTHROPIC_API_KEY=/m
+   - Added opencode binary availability check (lines 97-104)
+   - Added OPENCODE_AVAILABLE to emitStatus output (line 163)
+
+2. setup/environment.test.ts
+   - Removed test for CLAUDE_CODE_OAUTH_TOKEN detection
+   - Updated remaining credentials tests to use /^ANTHROPIC_API_KEY=/m pattern
+   - Cleaned up duplicate/leftover code from edits
+
+3. setup/register.ts
+   - No changes needed - CLAUDE.md content updates are for assistant name only,
+     not Claude-specific content
+
+4. setup/register.test.ts
+   - No changes needed - tests validate string replacement logic, not Claude-specific content
+
+Verification:
+-------------
+
+1. grep -r "CLAUDE_CODE_OAUTH_TOKEN" setup/
+   Result: No matches found
+
+2. bun test setup/
+   Result: 31 pass, 7 fail
+   - All credentials detection tests pass
+   - 7 failures are due to missing better-sqlite3 native bindings (pre-existing env issue)
+   - Failures unrelated to the OpenCode migration changes
+
+Files Modified:
+---------------
+- setup/verify.ts
+- setup/environment.test.ts
+
+Key Learnings:
+--------------
+- OpenCode uses the same ANTHROPIC_API_KEY as Claude, no separate token needed
+- CLAUDE.md files in NanoClaw are per-group memory files (convention), not Claude-specific
+- The assistant name replacement in register.ts is generic and doesn't need changes

@@ -1,0 +1,22 @@
+=== CROSS-TASK INTEGRATION TESTS (Continued) ===
+[I1] Container JSON parsing - SKIPPED (requires API key)
+
+[I2] Host build compiles all TypeScript
+✅ PASS: Host TypeScript compiles
+
+[I3] Agent-runner build compiles
+✅ PASS: Agent-runner TypeScript compiles
+
+[I4] IPC MCP stdio server exists
+✅ PASS: IPC MCP server exists
+
+[I5] All source files present
+  ✅ src/index.ts
+  ✅ src/container-runner.ts
+  ✅ src/ipc.ts
+  ✅ src/router.ts
+  ✅ container/agent-runner/src/index.ts
+  ✅ container/agent-runner/src/plugins/pre-compact.ts
+  ✅ container/agent-runner/src/plugins/bash-sanitize.ts
+  ✅ container/Dockerfile
+✅ PASS: All key files present

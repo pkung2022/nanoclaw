@@ -1,0 +1,67 @@
+# Task 11 Evidence: /abort Command End-to-End Implementation
+
+## Implementation Summary
+
+Successfully wired the /abort command from host orchestrator through to container agent termination.
+
+### Files Modified
+
+1. **container/agent-runner/src/index.ts**
+   - Added `ServerRef` interface to track server instance for cleanup
+   - Modified `runQuery()` to accept `serverRef` parameter
+   - Added `aborted` flag to track abort state
+   - Added `server.close()` call in finally block to kill Go binary
+   - Modified main() to:
+     - Support JSON abort message format: `{"abort": true}`
+     - Pass `serverRef` to `runQuery()`
+     - Exit with code 143 (128 + 15, SIGTERM-like) when aborted
+     - Handle abort errors gracefully
+
+2. **src/container-runner.ts**
+   - Added `abortSignal?: AbortSignal` parameter to `runContainerAgent()`
+   - Added abort signal handler that:
+     - Sends `{"abort": true}` JSON message to container stdin
+     - Sets 10-second timeout for graceful shutdown
+     - Force kills container with SIGKILL if graceful shutdown fails
+
+3. **src/index.ts**
+   - Modified `runAgent()` to accept optional `abortController` parameter
+   - Modified `processGroupMessages()` to:
+     - Create AbortController for each container run
+     - Store controller in `abortControllers[chatJid]`
+     - Pass controller to `runAgent()`
+     - Clean up controller after runAgent completes (success or error)
+   - Modified `handleAbortCommand()` to:
+     - Send "Agent task aborted" confirmation message
+     - Check for existing controller before aborting
+     - Log when abort is signaled
+
+## Abort Flow
+
+1. User sends `/abort` message
+2. `handleAbortCommand()` is invoked
+3. If active container exists, AbortController.abort() is called
+4. `runContainerAgent()` receives abort signal via AbortSignal
+5. Abort handler writes `{"abort": true}` to container stdin
+6. Agent-runner receives abort JSON on stdin
+7. AbortController inside agent-runner triggers abort
+8. `runQuery()` detects abort and:
+   - Sets `aborted = true`
+   - Stops IPC polling
+   - Calls `server.close()` to kill Go binary
+   - Exits with code 143
+9. Container process terminates
+10. Host receives close event and cleans up
+
+## Exit Codes
+
+- Code 0: Normal exit
+- Code 1: Error exit
+- Code 143: Abort exit (128 + 15, SIGTERM-like)
+
+## Testing Notes
+
+This evidence file documents the implementation. Full end-to-end testing would require:
+1. A running NanoClaw instance with WhatsApp connected
+2. An active agent session
+3. Sending `/abort` message while agent is processing

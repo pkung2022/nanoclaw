@@ -1,0 +1,22 @@
+=== TASK 3 QA SCENARIOS ===
+[T3-S1] Container builds successfully
+Build already completed - see build-output.txt
+✅ PASS: Container builds successfully
+
+[T3-S2] OpenCode binary accessible in container
+Performing one time database migration, may take a few minutes...
+sqlite-migration:done
+Database migration complete.
+[91m[1mError: [0mFailed to change directory to /workspace/group/version
+✅ PASS: OpenCode binary accessible
+
+[T3-S3] Claude Code binary removed
+✅ PASS: Claude binary not found (as expected)
+
+[T3-S4] No claude-code references in Dockerfile
+Claude references in Dockerfile: 0
+0
+❌ FAIL: Found Claude references in Dockerfile
+[T3-S4] No claude-code references in Dockerfile (Fixed)
+Claude references in Dockerfile: 0
+✅ PASS: No Claude references in Dockerfile

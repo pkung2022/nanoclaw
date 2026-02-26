@@ -1,0 +1,15 @@
+=== TASK 11 QA SCENARIOS ===
+[T11-S1] /abort command in index.ts
+/abort command refs: 3
+✅ PASS: /abort command present
+
+[T11-S2] AbortController integration in container-runner
+Abort refs in container-runner: 13
+✅ PASS: Abort mechanism in container-runner
+
+[T11-S3] Agent-runner has abort handling
+Abort refs in agent-runner: 29
+✅ PASS: Abort handling in agent-runner
+
+[T11-S4] Build succeeds
+✅ PASS: npm run build succeeds

@@ -1,0 +1,120 @@
+================================================================================
+Task 12: Host-Side Env Var References + container-runner.ts Cleanup
+================================================================================
+Date: 2026-02-26
+Status: COMPLETED
+
+================================================================================
+SUMMARY
+================================================================================
+
+Host-side source files were already clean from previous migration tasks (4, 6, 8).
+Only one minor update was needed: removing an outdated comment referencing
+".claude/" directory mounts that are no longer used.
+
+================================================================================
+FILES EXAMINED
+================================================================================
+
+1. src/container-runner.ts
+   - Status: Already migrated in Task 4
+   - OPENCODE_CONFIG_CONTENT correctly passed at line 205
+   - No CLAUDE_CODE_* env var references
+   - No .claude/settings.json writing logic
+   - No /home/node/.claude mount
+   - Changed: Updated comment on line 67 to remove .claude/ reference
+
+2. src/index.ts
+   - Status: Already clean
+   - No CLAUDE_* environment variable references
+   - No CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS references
+
+3. src/env.ts
+   - Status: Already clean
+   - No hardcoded CLAUDE_* env var names in readEnvFile()
+   - Generic implementation that reads any requested keys
+
+4. src/config.ts
+   - Status: Already clean
+   - No Claude-specific config constants
+   - Uses generic ANTHROPIC_API_KEY for authentication
+
+================================================================================
+QA VERIFICATION RESULTS
+================================================================================
+
+1. Check for CLAUDE_CODE env var references (excluding comments):
+   PASS: No CLAUDE_CODE references found
+
+2. Check for claude-code references:
+   PASS: No claude-code references found
+
+3. Check for @anthropic-ai/claude SDK references:
+   PASS: No Claude SDK references found
+
+4. Check for .claude/ directory mount references:
+   PASS: No .claude mount references found
+
+5. Verify OPENCODE_CONFIG_CONTENT is being passed:
+   src/container-runner.ts:103 - Comment confirming approach
+   src/container-runner.ts:205 - args.push('-e', `OPENCODE_CONFIG_CONTENT=${openCodeConfig}`);
+   PASS: OPENCODE_CONFIG_CONTENT correctly passed to containers
+
+6. Build verification:
+   PASS: npm run build completed successfully (exit code 0)
+
+================================================================================
+ENVIRONMENT VARIABLE REQUIREMENTS
+================================================================================
+
+Based on the source code analysis, the following env vars are used:
+
+Required:
+- ANTHROPIC_API_KEY - API key for Anthropic/OpenCode (read from .env)
+
+Optional (configurable):
+- ASSISTANT_NAME - Name of the assistant (default: "Andy")
+- ASSISTANT_HAS_OWN_NUMBER - Whether assistant has its own number
+- CONTAINER_IMAGE - Docker image to use (default: "nanoclaw-agent:latest")
+- CONTAINER_TIMEOUT - Container timeout in ms (default: 1800000)
+- CONTAINER_MAX_OUTPUT_SIZE - Max output size in bytes (default: 10485760)
+- IDLE_TIMEOUT - Idle timeout in ms (default: 1800000)
+- MAX_CONCURRENT_CONTAINERS - Max concurrent containers (default: 5)
+- TZ - Timezone for scheduled tasks
+- LOG_LEVEL - Logging level (debug, trace, etc.)
+
+================================================================================
+COMMANDS USED FOR VERIFICATION
+================================================================================
+
+# Search for CLAUDE_CODE references
+grep -rn "CLAUDE_CODE" src/ | grep -v "//.*CLAUDE_CODE"
+
+# Search for claude-code references
+grep -rn "claude-code" src/
+
+# Search for Claude SDK references
+grep -rn "@anthropic-ai/claude" src/
+
+# Search for .claude mount references
+grep -rn "/home/node/\.claude" src/
+
+# Verify OPENCODE_CONFIG_CONTENT
+grep -n "OPENCODE_CONFIG_CONTENT" src/container-runner.ts
+
+# Build verification
+npm run build
+
+================================================================================
+CONCLUSION
+================================================================================
+
+All host-side Claude references have been removed or were already cleaned up
+in previous migration tasks. The codebase now uses:
+
+- OPENCODE_CONFIG_CONTENT for container configuration
+- ANTHROPIC_API_KEY for API authentication (same key works for Claude and OpenCode)
+- No persistent .claude/ directory mounts or settings.json files
+
+The migration from Claude Agent SDK to OpenCode SDK is complete on the host side.
+================================================================================

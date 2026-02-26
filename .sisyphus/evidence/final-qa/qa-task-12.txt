@@ -1,0 +1,19 @@
+=== TASK 12 QA SCENARIOS ===
+[T12-S1] No CLAUDE_CODE references in src/
+CLAUDE_CODE refs (excl comments): 0
+✅ PASS: No CLAUDE_CODE references in src/
+
+[T12-S2] No claude-code references in src/
+claude-code refs: 0
+✅ PASS: No claude-code references
+
+[T12-S3] No @anthropic-ai/claude references
+@anthropic-ai/claude refs: 0
+✅ PASS: No @anthropic-ai/claude references
+
+[T12-S4] Build succeeds
+✅ PASS: npm run build succeeds
+
+[T12-S5] OPENCODE_CONFIG_CONTENT in container-runner
+OPENCODE_CONFIG_CONTENT refs: 2
+✅ PASS: OPENCODE_CONFIG_CONTENT present

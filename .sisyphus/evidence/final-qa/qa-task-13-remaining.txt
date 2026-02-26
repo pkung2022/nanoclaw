@@ -1,0 +1,30 @@
+=== Remaining Claude Code references ===
+
+Claude Code refs:
+docs/nanoclaw-architecture-final.md:5:Skills are self-contained, auditable packages that apply programmatically via standard git merge mechanics. Claude Code orchestrates the process — running git commands, reading skill manifests, and stepping in only when git can't resolve a conflict on its own. The system uses existing git features (`merge-file`, `rerere`, `apply`) rather than custom merge infrastructure.
+docs/nanoclaw-architecture-final.md:12:2. **Claude Code** — reads `SKILL.md`, `.intent.md`, migration guides, and `state.yaml` to understand context. Resolves conflicts that git can't handle programmatically. Caches the resolution via `git rerere` so it never needs to resolve the same conflict again.
+docs/nanoclaw-architecture-final.md:13:3. **User** — Claude Code asks the user when it lacks context or intent. This happens when two features genuinely conflict at an application level (not just a text-level merge conflict) and a human decision is needed about desired behavior.
+docs/nanoclaw-architecture-final.md:83:2. **Level 2 (Claude Code)**: if automatic resolution fails, Claude proposes options based on skill intents
+docs/nanoclaw-architecture-final.md:151:Structured headings (What, Key sections, Invariants, Must-keep) give Claude Code specific guidance during conflict resolution instead of requiring it to infer from unstructured text.
+docs/nanoclaw-architecture-final.md:235:2. Claude Code asks if the user wants to make any modifications
+docs/nanoclaw-architecture-final.md:237:4. Claude Code makes the modifications on top of the freshly applied skill
+docs/nanoclaw-architecture-final.md:315:When a user runs the skill's slash command in Claude Code:
+docs/nanoclaw-architecture-final.md:353:3. **Claude Code** — reads conflict markers + `SKILL.md` + `.intent.md` (Invariants, Must-keep sections) of current and previously applied skills. Resolves. `git rerere` caches the resolution.
+docs/nanoclaw-architecture-final.md:354:4. **User** — if Claude Code cannot determine intent, it asks the user for the desired behavior.
+docs/nanoclaw-architecture-final.md:371:4. If tests fail on a clean merge → escalate to Level 2 (Claude Code diagnoses the semantic conflict)
+docs/nanoclaw-architecture-final.md:385:`git rerere` is local by default. But NanoClaw has thousands of users applying the same skill combinations. Every user hitting the same conflict and waiting for Claude Code to resolve it is wasteful.
+docs/nanoclaw-architecture-final.md:480:The adapter requires `git hash-object`, `git update-index`, and `.git/rr-cache/`. This means the project directory must be a git repository for rerere caching to work. Users who download a zip (no `.git/`) lose resolution caching but not functionality — conflicts escalate directly to Level 2 (Claude Code resolves). The system should detect this case and skip rerere operations gracefully.
+docs/nanoclaw-architecture-final.md:582:2. **Claude Code**: read `state.yaml` to understand what skills were applied, compare against actual file state, identify discrepancies
+docs/nanoclaw-architecture-final.md:583:3. **User**: Claude Code asks what they intended, what to keep, what to discard
+docs/nanoclaw-architecture-final.md:757:3. Claude Code with `migration.md` + skill intents → resolves
+docs/nanoclaw-architecture-final.md:891:# Fully programmatic — no Claude Code needed
+docs/nanoclaw-architecture-final.md:1002:  skills/                           # Skill packages (Claude Code slash commands)
+docs/nanorepo-architecture.md:15:Skills are self-contained, auditable packages applied via standard git merge mechanics. Claude Code orchestrates the process — running git commands, reading skill manifests, and stepping in only when git can't resolve a conflict. The system uses existing git features (`merge-file`, `rerere`, `apply`) rather than custom merge infrastructure.
+docs/nanorepo-architecture.md:22:2. **Claude Code** — reads `SKILL.md`, `.intent.md`, and `state.yaml` to resolve conflicts git can't handle. Caches resolutions via `git rerere` so the same conflict never needs resolving twice.
+docs/nanorepo-architecture.md:23:3. **Claude Code + user input** — when Claude Code lacks sufficient context to determine intent (e.g., two features genuinely conflict at an application level), it asks the user for a decision, then uses that input to perform the resolution. Claude Code still does the work — the user provides direction, not code.
+docs/nanorepo-architecture.md:72:Each modified file has a `.intent.md` with structured headings: **What this skill adds**, **Key sections**, **Invariants**, and **Must-keep sections**. These give Claude Code specific guidance during conflict resolution.
+docs/nanorepo-architecture.md:96:6. Conflict resolution (shared cache → `git rerere` → Claude Code → Claude Code + user input)
+docs/nanorepo-architecture.md:151:2. **Three-level resolution: git → Claude Code → Claude Code + user input.**
+
+claude-agent-sdk refs:
+docs/SDK_DEEP_DIVE.md:197:| Package     | `@anthropic-ai/claude-agent-sdk`                 | `@opencode-ai/sdk`                    |

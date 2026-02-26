@@ -1,0 +1,17 @@
+=== TASK 8 QA SCENARIOS ===
+[T8-S1] Gmail overlay files have no Claude references
+Claude SDK refs in Gmail overlay: 0
+✅ PASS: No Claude SDK references in Gmail overlay
+
+[T8-S2] OPENCODE_CONFIG_CONTENT in Gmail container-runner
+OPENCODE_CONFIG_CONTENT refs: 2
+✅ PASS: OpenCode config in Gmail overlay
+
+[T8-S3] No CLAUDE_CODE_ in Gmail container-runner
+CLAUDE_CODE_ refs (excl comments): 0
+✅ PASS: No CLAUDE_CODE_ env vars in Gmail overlay
+
+[T8-S4] Gmail-specific additions preserved
+Checking for Gmail-specific differences...
+OpenCode SDK refs in Gmail agent-runner: 4
+✅ PASS: Gmail overlay has OpenCode SDK

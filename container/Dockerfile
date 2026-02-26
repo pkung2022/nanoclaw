@@ -29,8 +29,18 @@ RUN apt-get update && apt-get install -y \
 ENV AGENT_BROWSER_EXECUTABLE_PATH=/usr/bin/chromium
 ENV PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium
 
-# Install agent-browser and claude-code globally
-RUN npm install -g agent-browser @anthropic-ai/claude-code
+
+# Install agent-browser globally
+RUN npm install -g agent-browser
+
+# Install OpenCode binary to system location (before USER switch)
+RUN curl -fsSL https://opencode.ai/install | bash && \
+    mv /root/.opencode/bin/opencode /usr/local/bin/opencode && \
+    chmod +x /usr/local/bin/opencode && \
+    rm -rf /root/.opencode
+
+# Disable OpenCode auto-update
+ENV OPENCODE_DISABLE_AUTOUPDATE=true
 
 # Create app directory
 WORKDIR /app
