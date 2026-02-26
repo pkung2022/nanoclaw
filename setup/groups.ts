@@ -85,90 +85,95 @@ async function syncGroups(projectRoot: string): Promise<void> {
     process.exit(1);
   }
 
-  // Run inline sync script via node
+  // Run in-process group sync (avoid node -e quoting issues and child-process binding differences)
   logger.info('Fetching group metadata');
   let syncOk = false;
   try {
-    const syncScript = `
-import makeWASocket, { useMultiFileAuthState, makeCacheableSignalKeyStore, Browsers } from '@whiskeysockets/baileys';
-import pino from 'pino';
-import path from 'path';
-import fs from 'fs';
-import Database from 'better-sqlite3';
+    // Dynamic imports to avoid loading these dependencies unless this step runs
+    const baileys = await import('@whiskeysockets/baileys');
+    const pino = (await import('pino')).default;
 
-const logger = pino({ level: 'silent' });
-const authDir = path.join('store', 'auth');
-const dbPath = path.join('store', 'messages.db');
+    const authDir = path.join('store', 'auth');
+    const dbPathLocal = path.join(STORE_DIR, 'messages.db');
 
-if (!fs.existsSync(authDir)) {
-  console.error('NO_AUTH');
-  process.exit(1);
-}
-
-const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
-db.exec('CREATE TABLE IF NOT EXISTS chats (jid TEXT PRIMARY KEY, name TEXT, last_message_time TEXT)');
-
-const upsert = db.prepare(
-  'INSERT INTO chats (jid, name, last_message_time) VALUES (?, ?, ?) ON CONFLICT(jid) DO UPDATE SET name = excluded.name'
-);
-
-const { state, saveCreds } = await useMultiFileAuthState(authDir);
-
-const sock = makeWASocket({
-  auth: { creds: state.creds, keys: makeCacheableSignalKeyStore(state.keys, logger) },
-  printQRInTerminal: false,
-  logger,
-  browser: Browsers.macOS('Chrome'),
-});
-
-const timeout = setTimeout(() => {
-  console.error('TIMEOUT');
-  process.exit(1);
-}, 30000);
-
-sock.ev.on('creds.update', saveCreds);
-
-sock.ev.on('connection.update', async (update) => {
-  if (update.connection === 'open') {
-    try {
-      const groups = await sock.groupFetchAllParticipating();
-      const now = new Date().toISOString();
-      let count = 0;
-      for (const [jid, metadata] of Object.entries(groups)) {
-        if (metadata.subject) {
-          upsert.run(jid, metadata.subject, now);
-          count++;
-        }
-      }
-      console.log('SYNCED:' + count);
-    } catch (err) {
-      console.error('FETCH_ERROR:' + err.message);
-    } finally {
-      clearTimeout(timeout);
-      sock.end(undefined);
-      db.close();
-      process.exit(0);
+    if (!fs.existsSync(authDir)) {
+      logger.error('NO_AUTH');
+      throw new Error('NO_AUTH');
     }
-  } else if (update.connection === 'close') {
-    clearTimeout(timeout);
-    console.error('CONNECTION_CLOSED');
-    process.exit(1);
-  }
-});
-`;
 
-    const output = execSync(
-      `node --input-type=module -e ${JSON.stringify(syncScript)}`,
-      {
-        cwd: projectRoot,
-        encoding: 'utf-8',
-        timeout: 45000,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      },
+    const localDb = new Database(dbPathLocal);
+    localDb.pragma('journal_mode = WAL');
+    localDb.exec(
+      'CREATE TABLE IF NOT EXISTS chats (jid TEXT PRIMARY KEY, name TEXT, last_message_time TEXT)',
     );
-    syncOk = output.includes('SYNCED:');
-    logger.info({ output: output.trim() }, 'Sync output');
+
+    const upsertLocal = localDb.prepare(
+      'INSERT INTO chats (jid, name, last_message_time) VALUES (?, ?, ?) ON CONFLICT(jid) DO UPDATE SET name = excluded.name',
+    );
+
+    const logger2 = pino({ level: 'silent' });
+    const { state, saveCreds } = await baileys.useMultiFileAuthState(authDir);
+
+    const sock = baileys.default({
+      auth: {
+        creds: state.creds,
+        keys: baileys.makeCacheableSignalKeyStore(state.keys, logger2),
+      },
+      printQRInTerminal: false,
+      logger: logger2,
+      browser: baileys.Browsers.macOS('Chrome'),
+    });
+
+    const timeout = setTimeout(() => {
+      logger.error('TIMEOUT');
+      try {
+        sock.end();
+      } catch {}
+      try {
+        localDb.close();
+      } catch {}
+    }, 30000);
+
+    sock.ev.on('creds.update', saveCreds);
+
+    await new Promise<void>((resolve, reject) => {
+      sock.ev.on('connection.update', async (update) => {
+        if (update.connection === 'open') {
+          try {
+            const groups = await sock.groupFetchAllParticipating();
+            const now = new Date().toISOString();
+            let count = 0;
+            for (const [jid, metadata] of Object.entries(groups)) {
+              // @ts-ignore runtime metadata shape
+              if ((metadata as any).subject) {
+                upsertLocal.run(jid, (metadata as any).subject, now);
+                count++;
+              }
+            }
+            logger.info({ synced: count }, 'Groups synced');
+            syncOk = true;
+          } catch (err: any) {
+            logger.error({ err }, 'FETCH_ERROR');
+          } finally {
+            clearTimeout(timeout);
+            try {
+              sock.end();
+            } catch {}
+            try {
+              localDb.close();
+            } catch {}
+            resolve();
+          }
+        } else if (update.connection === 'close') {
+          clearTimeout(timeout);
+          logger.error('CONNECTION_CLOSED');
+          try {
+            localDb.close();
+          } catch {}
+          reject(new Error('CONNECTION_CLOSED'));
+        }
+      });
+    });
   } catch (err) {
     logger.error({ err }, 'Sync failed');
   }

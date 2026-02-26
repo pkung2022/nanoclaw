@@ -1,0 +1,38 @@
+=== EVIDENCE FILES CHECK ===
+total 144
+drwxrwxr-x 2 ubuntu ubuntu  4096 Feb 26 23:15 .
+drwxrwxr-x 3 ubuntu ubuntu  4096 Feb 26 23:11 ..
+-rw-rw-r-- 1 ubuntu ubuntu  2991 Feb 26 23:14 abort-testing.txt
+-rw-rw-r-- 1 ubuntu ubuntu    77 Feb 26 23:02 build-complete.txt
+-rw-rw-r-- 1 ubuntu ubuntu  3104 Feb 26 23:02 build-output.txt
+-rw-rw-r-- 1 ubuntu ubuntu    68 Feb 26 23:02 build-start.txt
+-rw-rw-r-- 1 ubuntu ubuntu   573 Feb 26 23:03 build-verification.txt
+-rw-rw-r-- 1 ubuntu ubuntu    29 Feb 26 23:15 evidence-summary.txt
+-rw-rw-r-- 1 ubuntu ubuntu    44 Feb 26 23:13 integration-agent-build.log
+-rw-rw-r-- 1 ubuntu ubuntu    31 Feb 26 23:13 integration-build.log
+-rw-rw-r-- 1 ubuntu ubuntu   657 Feb 26 23:13 integration-tests.txt
+-rw-rw-r-- 1 ubuntu ubuntu 14051 Feb 26 23:08 qa-task-10.txt
+-rw-rw-r-- 1 ubuntu ubuntu    31 Feb 26 23:09 qa-task-11-build.log
+-rw-rw-r-- 1 ubuntu ubuntu   432 Feb 26 23:09 qa-task-11.txt
+-rw-rw-r-- 1 ubuntu ubuntu    31 Feb 26 23:09 qa-task-12-build.log
+-rw-rw-r-- 1 ubuntu ubuntu   557 Feb 26 23:09 qa-task-12.txt
+-rw-rw-r-- 1 ubuntu ubuntu  5168 Feb 26 23:10 qa-task-13-remaining.txt
+-rw-rw-r-- 1 ubuntu ubuntu   520 Feb 26 23:10 qa-task-13.txt
+-rw-rw-r-- 1 ubuntu ubuntu  3111 Feb 26 23:10 qa-task-14-ac6.log
+-rw-rw-r-- 1 ubuntu ubuntu   599 Feb 26 23:10 qa-task-14.txt
+-rw-rw-r-- 1 ubuntu ubuntu   555 Feb 26 23:04 qa-task-1.txt
+-rw-rw-r-- 1 ubuntu ubuntu   589 Feb 26 23:04 qa-task-2.txt
+-rw-rw-r-- 1 ubuntu ubuntu   785 Feb 26 23:05 qa-task-3.txt
+-rw-rw-r-- 1 ubuntu ubuntu    31 Feb 26 23:05 qa-task-4-build.log
+-rw-rw-r-- 1 ubuntu ubuntu   517 Feb 26 23:05 qa-task-4.txt
+-rw-rw-r-- 1 ubuntu ubuntu   858 Feb 26 23:06 qa-task-5.txt
+-rw-rw-r-- 1 ubuntu ubuntu    31 Feb 26 23:06 qa-task-6-build.log
+-rw-rw-r-- 1 ubuntu ubuntu   322 Feb 26 23:06 qa-task-6.txt
+-rw-rw-r-- 1 ubuntu ubuntu     0 Feb 26 23:07 qa-task-7-tsc.log
+-rw-rw-r-- 1 ubuntu ubuntu   538 Feb 26 23:07 qa-task-7.txt
+-rw-rw-r-- 1 ubuntu ubuntu   615 Feb 26 23:08 qa-task-8.txt
+-rw-rw-r-- 1 ubuntu ubuntu   373 Feb 26 23:08 qa-task-9.txt
+-rw-rw-r-- 1 ubuntu ubuntu  3036 Feb 26 23:15 session-resume-testing.txt
+
+Total evidence files:
+31

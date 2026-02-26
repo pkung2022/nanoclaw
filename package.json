@@ -13,6 +13,8 @@
     "format": "prettier --write \"src/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\"",
     "setup": "tsx setup/index.ts",
+    "repair": "bash scripts/repair-nanoclaw.sh --no-build",
+    "setup:repair": "tsx setup/index.ts --step repair",
     "test": "vitest run",
     "test:watch": "vitest"
   },

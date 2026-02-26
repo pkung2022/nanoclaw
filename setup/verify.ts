@@ -169,5 +169,49 @@ export async function run(_args: string[]): Promise<void> {
     LOG: 'logs/setup.log',
   });
 
-  if (status === 'failed') process.exit(1);
+  // If verification failed, attempt a rate-limited auto-repair run.
+  if (status === 'failed') {
+    try {
+      const lastRepairFile = path.join(projectRoot, 'logs', 'last-repair');
+      let shouldRepair = true;
+      try {
+        const content = fs.readFileSync(lastRepairFile, 'utf-8');
+        const last = Number(content || '0');
+        if (!isNaN(last) && Date.now() - last < 1000 * 60 * 60) {
+          shouldRepair = false; // last repair within an hour
+        }
+      } catch {
+        // no file, proceed
+      }
+
+      if (shouldRepair) {
+        logger.info(
+          'Verification failed — attempting rate-limited automated repair',
+        );
+        try {
+          // Run the setup repair step (may emit its own status blocks)
+          execSync('npx tsx setup/index.ts --step repair', {
+            cwd: projectRoot,
+            stdio: ['ignore', 'pipe', 'pipe'],
+            encoding: 'utf-8',
+            timeout: 10 * 60 * 1000,
+          });
+          fs.writeFileSync(lastRepairFile, String(Date.now()), 'utf-8');
+        } catch (e: any) {
+          logger.warn(
+            { err: e?.message || String(e) },
+            'Automated repair invocation failed',
+          );
+        }
+      } else {
+        logger.info(
+          'Skipping automated repair — last repair attempt was within the hour',
+        );
+      }
+    } catch (err) {
+      logger.error({ err }, 'Failed while attempting automated repair');
+    }
+
+    process.exit(1);
+  }
 }
