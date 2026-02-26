@@ -144,26 +144,56 @@ export async function run(_args: string[]): Promise<void> {
   }
 
   // If docker group is stale, offer an interactive immediate fix when running
-  // in a terminal (non-CI). This step is explicitly interactive and runs
-  // `sudo setfacl -m u:$(whoami):rw /var/run/docker.sock` only on confirmation.
+  // in a terminal (non-CI). Support three modes:
+  // 1) --apply-docker-acl passed to the repair step: run persistent ACL helper non-interactively
+  // 2) TTY interactive prompt: ask and run the immediate setfacl one-off
+  // 3) otherwise: emit remediation only
   let interactiveFixed = false;
-  if (dockerGroupStale && process.stdout.isTTY) {
+  let persistentAclApplied = false;
+  const args = Array.isArray(_args) ? _args : [];
+  const aclScript = path.join(projectRoot, 'scripts', 'apply-docker-acl.sh');
+  if (dockerGroupStale) {
     try {
-      // Present the immediate fix and ask the operator if they want to run it
-      // We use /bin/sh -c to ensure the $(whoami) is expanded by the shell.
-      const prompt =
-        'Docker works in your shell but not in systemd. Run immediate fix (sudo setfacl -m u:$(whoami):rw /var/run/docker.sock)? [y/N] ';
-      process.stdout.write(prompt);
-      const buf = fs.readFileSync(0, { encoding: 'utf-8' });
-      const answer = (buf || '').trim().toLowerCase();
-      if (answer === 'y' || answer === 'yes') {
-        runShell(
-          "/bin/sh -c 'sudo setfacl -m u:$(whoami):rw /var/run/docker.sock'",
-        );
-        interactiveFixed = true;
+      if (
+        args.includes('--apply-docker-acl') ||
+        process.env.AUTO_APPROVE_APPLY_DOCKER_ACL === '1'
+      ) {
+        // Non-interactive invocation of the persistent ACL helper.
+        if (fs.existsSync(aclScript)) {
+          runShell(`bash ${JSON.stringify(aclScript)}`);
+          persistentAclApplied = true;
+        }
+      } else if (process.stdout.isTTY) {
+        // Interactive immediate one-off fix via readline
+        const rl = await import('node:readline');
+        const reader = rl.createInterface({
+          input: process.stdin,
+          output: process.stdout,
+        });
+        const answer = await new Promise<string>((res) => {
+          reader.question(
+            'Docker works in your shell but not in systemd. Run immediate fix (sudo setfacl -m u:$(whoami):rw /var/run/docker.sock)? [y/N] ',
+            (a) => {
+              reader.close();
+              res((a || '').trim().toLowerCase());
+            },
+          );
+        });
+        if (answer === 'y' || answer === 'yes') {
+          runShell(
+            "/bin/sh -c 'sudo setfacl -m u:$(whoami):rw /var/run/docker.sock'",
+          );
+          interactiveFixed = true;
+        }
       }
-    } catch {
-      // ignore any interactive failures; we will still emit remediation in status
+    } catch (e) {
+      // ignore interactive failures; we will still emit remediation in status
+      // but surface the error in logs if possible
+      const _msg = e instanceof Error ? e.message : String(e);
+      emitStatus('REPAIR', {
+        STATUS: 'info',
+        MSG: `interactive docker ACL helper failed: ${_msg}`,
+      });
     }
   }
 
@@ -187,6 +217,7 @@ export async function run(_args: string[]): Promise<void> {
       ? { DOCKER_GROUP_STALE: true, DOCKER_GROUP_REMEDY: dockerRemedy }
       : {}),
     ...(interactiveFixed ? { INTERACTIVE_DOCKER_FIX: true } : {}),
+    ...(persistentAclApplied ? { DOCKER_PERSISTENT_ACL_APPLIED: true } : {}),
   });
 
   // Attempt restart depending on platform.
