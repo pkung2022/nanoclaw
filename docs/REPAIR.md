@@ -22,6 +22,9 @@ This document describes the repair helper and the `setup` repair step implemente
 - Detects stale Docker group ACLs in systemd user sessions (Linux) where Docker works in an interactive shell but not in systemd.
   - Emits `DOCKER_GROUP_STALE` and suggests `setfacl` fixes (immediate one-off and persistent ExecStartPost snippet).
   - Offers an interactive immediate fix when run in a TTY (requires sudo to modify /var/run/docker.sock).
+  - You can also run the persistent ACL helper non-interactively by passing the flag `--apply-docker-acl` to the repair step:
+    - npx tsx setup/index.ts --step repair -- --apply-docker-acl
+    - Or set environment variable AUTO_APPROVE_APPLY_DOCKER_ACL=1 before running the step.
 - Attempts a conservative restart of the NanoClaw service (launchctl / systemd user / wrapper script) without destructive actions.
 - Scans build logs (logs/setup-build.log and logs/setup.log) for native module build failures (better-sqlite3 / node-gyp) and emits platform-specific suggestions.
 
@@ -55,6 +58,7 @@ The setup step emits status blocks via the existing emitStatus API. Expect the f
 
 - Unit tests for the detectBetterSqlite3Failure detector live in setup/repair.test.ts and exercise the log-scanning logic.
 - CI should avoid running interactive parts. The bash helper is for manual use only.
+- The repair step now supports a non-interactive flag `--apply-docker-acl` (or env AUTO_APPROVE_APPLY_DOCKER_ACL=1) to run the persistent Docker ACL helper in a non-interactive manner; CI should still avoid privileged operations.
 
 ## Troubleshooting
 
